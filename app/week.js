@@ -94,7 +94,7 @@ export function drawWeek(host, items, { now = Date.now(), selected = null, anima
     const y = sunY(+p.item.due);
     return `<g class="pin s-${p.item.status}${p.item.id === selected ? " on" : ""}"><path d="M${p.at} ${12 + p.row * ROW + 30}V${y}"/><circle cx="${p.at}" cy="${y}" r="5"/></g>`;
   });
-  box.insertAdjacentHTML("afterbegin", `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="The next ${ahead} days with ${placed.length} ${placed.length === 1 ? "deadline" : "deadlines"} at their hours."${animate ? ' class="is-new"' : ""}>
+  box.insertAdjacentHTML("afterbegin", `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="The next ${ahead} days with ${placed.length} ${placed.length === 1 ? "deadline" : "deadlines"} at their hours."${animate ? ' class="is-new"' : ""}>
     <defs>${grad}</defs><rect width="${W}" height="${H}" fill="url(#${host.id}Sky)"/>
     <g class="w-stars">${stars.join("")}</g><path class="w-arc" d="${arcs.join("")}"/>
     <rect class="w-past" width="${nowX}" height="${ground}"/>

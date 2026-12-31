@@ -249,7 +249,7 @@ export function mergedHTML(r, filter = null) {
 /* ---------- Changes and warnings ---------- */
 
 export function changesHTML(changes, before) {
-  return `<p><strong>Since ${esc(ago(before.at))}:</strong> ${changes.slice(0, 6).map((c) => `<span><button class="link" type="button" data-change="${esc(c.id)}">${esc(c.text)}</button></span>`).join(" ")}${changes.length > 6 ? ` <span>${changes.length - 6} more</span>` : ""}</p>
+  return `<p><strong>Since ${esc(ago(before.at))}<i>:</i></strong> ${changes.slice(0, 6).map((c) => `<span><button class="link" type="button" data-change="${esc(c.id)}">${esc(c.text)}</button></span>`).join(" ")}${changes.length > 6 ? ` <span>${changes.length - 6} more</span>` : ""}</p>
     <button class="plain" type="button" data-seen>Got it</button>`;
 }
 export const warningsHTML = (warnings) => warnings.slice(0, 3).map((w) =>

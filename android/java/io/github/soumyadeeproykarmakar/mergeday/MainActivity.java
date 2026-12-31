@@ -1,6 +1,8 @@
 package io.github.soumyadeeproykarmakar.mergeday;
 
 import android.Manifest;
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -14,7 +16,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -44,6 +48,10 @@ public class MainActivity extends Activity {
     private View top;
     private View bottom;
     private ValueCallback<Uri[]> picked;
+    private boolean shown;
+    private int up = Color.TRANSPARENT;
+    private int down = Color.TRANSPARENT;
+    private ValueAnimator fade;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -52,6 +60,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.night));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -86,7 +96,28 @@ public class MainActivity extends Activity {
                 return WindowInsets.CONSUMED;
             });
         }
+        // The launch screen stays until there is a page to show, or for 4 seconds at most.
+        web.postDelayed(() -> shown = true, 4000);
+        root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                if (shown) root.getViewTreeObserver().removeOnPreDrawListener(this);
+                else root.postInvalidateDelayed(16);
+                return shown;
+            }
+        });
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private void paint(int above, int below) {
+        up = above;
+        down = below;
+        top.setBackgroundColor(above);
+        bottom.setBackgroundColor(below);
+        if (Build.VERSION.SDK_INT < 30) {
+            getWindow().setStatusBarColor(above);
+            getWindow().setNavigationBarColor(below);
+        }
     }
 
     private static void height(View strip, int px) {
@@ -247,19 +278,33 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void bars(String above, String below) {
-            int up = Color.parseColor(above);
-            int down = Color.parseColor(below);
+            int newUp = Color.parseColor(above);
+            int newDown = Color.parseColor(below);
             runOnUiThread(() -> {
-                top.setBackgroundColor(up);
-                bottom.setBackgroundColor(down);
-                int flags = (Color.luminance(up) > .3 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0)
-                    | (Color.luminance(down) > .3 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                int oldUp = up;
+                int oldDown = down;
+                ArgbEvaluator mix = new ArgbEvaluator();
+                if (fade != null) fade.cancel();
+                fade = ValueAnimator.ofFloat(0, 1).setDuration(shown ? 180 : 0);
+                fade.addUpdateListener(step -> paint((int) mix.evaluate(step.getAnimatedFraction(), oldUp, newUp),
+                    (int) mix.evaluate(step.getAnimatedFraction(), oldDown, newDown)));
+                fade.start();
+                int flags = (Color.luminance(newUp) > .3 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0)
+                    | (Color.luminance(newDown) > .3 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
                 getWindow().getDecorView().setSystemUiVisibility(flags);
-                if (Build.VERSION.SDK_INT < 30) {
-                    getWindow().setStatusBarColor(up);
-                    getWindow().setNavigationBarColor(down);
-                }
             });
+        }
+
+        /** The first page is drawn. */
+        @JavascriptInterface
+        public void ready() {
+            runOnUiThread(() -> shown = true);
+        }
+
+        /** A small tap under the finger. */
+        @JavascriptInterface
+        public void tick() {
+            runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK));
         }
     }
 }

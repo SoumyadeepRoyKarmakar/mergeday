@@ -165,7 +165,7 @@ I'll post again by Sunday.</p><span class="go">Copy and open the thread</span></
     </section>
 
     <section class="today" id="today" hidden>
-      <p class="sample-note" data-sample hidden>Sample data with made-up projects. <button class="link" type="button" data-leave-sample>Use your own GitHub</button></p>
+      <p class="sample-note" data-sample hidden>This is sample data. <button class="link" type="button" data-leave-sample>Use your own GitHub</button></p>
       <div class="brief" id="brief"></div>
       <div class="warnings" id="warnings"></div>
       <div class="changes" id="changes" hidden></div>
@@ -189,7 +189,8 @@ I'll post again by Sunday.</p><span class="go">Copy and open the thread</span></
   <footer class="foot" id="foot" hidden><p id="footText"></p></footer>
 
   <dialog class="palette" id="palette" aria-label="Jump to a thread or command">
-    <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a thread or command">
+    <div class="palette-top"><button class="tool" id="paletteClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input id="paletteInput" autofocus enterkeyhint="go" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a thread or command"></div>
     <ul id="paletteList" role="listbox" aria-label="Results"></ul>
   </dialog>
 

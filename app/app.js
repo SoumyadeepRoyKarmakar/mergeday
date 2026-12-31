@@ -8,6 +8,7 @@ import { DAY, dayEnd, dayStart, shortDateTime, span } from "../src/time.js";
 import { LIVE, brief, changesSince, draftComment, draftKinds, isSnoozed, morningIn, reviveReport, shortRef, snapshot, statusNow } from "../src/desk.js";
 import { sampleBaseline, sampleReport } from "./sample.js";
 import { $, EASE, ago, assignLines, bullet, copy, download, esc, motion, toast, usePictures } from "./ui.js";
+import { touch } from "./touch.js";
 import { drawStars, resizeLanding, showLanding } from "./landing.js";
 import { initSettings, openSettings } from "./settings.js";
 import { paintSky } from "./sky.js";
@@ -17,6 +18,7 @@ import { changesHTML, groupsOf, listHTML, listSkeleton, mergedHTML, panelHTML, p
 const KEY = { settings: "mergeday:settings", token: "mergeday:token", report: "mergeday:report", marks: "mergeday:marks", seen: "mergeday:seen", told: "mergeday:told", planned: "mergeday:planned" };
 const REFRESH_EVERY = 10 * 60_000;
 const wide = matchMedia("(min-width: 940px)");
+const fingers = matchMedia("(hover: none) and (max-width: 939px)");
 
 /* ---------- Storage and settings ---------- */
 
@@ -75,7 +77,7 @@ const drafts = new Map();
 const closedGroups = new Set(["snoozed", "covered"]);
 
 function saveMarks() {
-  if (!settings.sample && !write(KEY.marks, marks)) toast("This browser is out of space, so that wasn't saved.");
+  if (!settings.sample && !write(KEY.marks, marks)) toast("There's no space left here, so that wasn't saved.");
 }
 function mark(id, change) {
   const next = { ...marks[id], ...change };
@@ -421,14 +423,22 @@ function select(id, { sheet = true, scroll = false } = {}) {
 }
 
 function openPanel() {
+  document.body.classList.remove("leaving");
   document.body.classList.add("sheet");
   for (const el of outsidePanel()) el.inert = true;
   $("panel").setAttribute("role", "dialog");
   $("panel").focus();
 }
+let leaving = 0;
 function closePanel() {
   if (!document.body.classList.contains("sheet")) return;
   document.body.classList.remove("sheet");
+  // The sheet slides away on its own time. Everything else can go on at once.
+  if (!wide.matches && motion()) {
+    document.body.classList.add("leaving");
+    clearTimeout(leaving);
+    leaving = setTimeout(() => document.body.classList.remove("leaving"), 220);
+  }
   for (const el of outsidePanel()) el.inert = false;
   $("panel").removeAttribute("role");
   $("list").querySelector(".row[aria-current]")?.focus({ preventScroll: true });
@@ -607,17 +617,19 @@ function commands() {
     live && { name: `Write an update on ${shortRef(item)}`, key: "U", run: () => compose() },
     item && { name: `Open ${shortRef(item)} on GitHub`, key: "O", run: () => window.open(item.url, "_blank", "noopener") },
     live && ["todo", "waiting"].includes(item.status) && { name: `Snooze ${shortRef(item)} until tomorrow`, key: "Z", run: () => snooze(item.id, 1) },
-    { name: "Next thread", key: "J", run: () => step(1) },
-    { name: "Previous thread", key: "K", run: () => step(-1) },
+    ...(fingers.matches ? [] : [
+      { name: "Next thread", key: "J", run: () => step(1) },
+      { name: "Previous thread", key: "K", run: () => step(-1) },
+      { name: "Go to Today", key: "1", run: () => go("today") },
+      { name: "Go to Merged", key: "2", run: () => go("merged") },
+      { name: "Settings", key: ",", run: () => openSettings() },
+      { name: "Keyboard shortcuts", run: () => openSettings("keys") },
+    ]),
     { name: "Refresh from GitHub", key: "R", run: load },
-    { name: "Go to Today", key: "1", run: () => go("today") },
-    { name: "Go to Merged", key: "2", run: () => go("merged") },
     { name: "Copy status as Markdown", run: () => copy(toMarkdown(report), "Status copied as Markdown.") },
     { name: "Copy merged work as Markdown", run: () => copy(mergedMarkdown(report.items), "Merged work copied as Markdown.") },
     { name: "Download every deadline as a calendar", run: () => calendar(report.items, "mergeday-deadlines.ics") },
     { name: "Switch light or dark", run: toggleTheme },
-    { name: "Settings", key: ",", run: () => openSettings() },
-    { name: "Keyboard shortcuts", run: () => openSettings("keys") },
   ].filter(Boolean);
 }
 
@@ -627,9 +639,10 @@ function search() {
   const threads = report.items.filter((i) => hit(`${i.title} ${i.id} ${i.labels.join(" ")} ${(marks[i.id] || {}).note || ""}`))
     .map((i) => ({ item: i, name: i.title, run: () => reveal(i.id) }));
   const cmds = commands().filter((c) => hit(c.name));
-  results = words.length ? [...threads.slice(0, 8), ...cmds] : [...cmds];
+  // On a phone the threads come first, because there's a tab for everything else.
+  results = words.length ? [...threads.slice(0, 8), ...cmds] : fingers.matches ? [...threads.filter((t) => LIVE.includes(t.item.status)), ...cmds] : [...cmds];
   at = 0;
-  $("paletteList").innerHTML = results.length ? results.map((r, i) => `<li id="opt${i}" role="option" data-run="${i}">
+  $("paletteList").innerHTML = results.length ? results.map((r, i) => `<li id="opt${i}" role="option" data-run="${i}"${i && !r.item && results[i - 1].item ? ` class="first"` : ""}>
     ${r.item ? bullet(r.item.repo) : ""}<span>${esc(r.name)}</span>${r.item ? `<small>${esc(shortRef(r.item))}</small>` : r.key ? `<kbd>${r.key}</kbd>` : ""}</li>`).join("")
     : `<li class="nothing">Nothing matches. Try a project name or a number.</li>`;
   point(0);
@@ -652,10 +665,12 @@ function openPalette() {
   closePanel();
   $("paletteInput").value = "";
   $("palette").showModal();
+  $("paletteInput").focus();
   search();
 }
 $("paletteInput").addEventListener("input", search);
-$("palette").addEventListener("keydown", (e) => {
+$("paletteClose").addEventListener("click", () => $("palette").close());
+$("paletteInput").addEventListener("keydown", (e) => {
   if (e.key === "ArrowDown") { e.preventDefault(); point(at + 1); }
   else if (e.key === "ArrowUp") { e.preventDefault(); point(at - 1); }
   else if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); run(at); }
@@ -669,6 +684,7 @@ if (/Mac|iPhone|iPad/.test(navigator.platform)) $("jumpKey").textContent = "⌘ 
 
 document.addEventListener("click", (event) => {
   for (const menu of document.querySelectorAll(".menu[open]")) if (!menu.contains(event.target)) menu.open = false;
+  if (event.target === document.body && document.body.classList.contains("sheet")) { closePanel(); draw(); return; }
   const t = event.target.closest("[data-select], button, a");
   if (!t || !t.dataset) return;
   const d = t.dataset;
@@ -810,6 +826,7 @@ new ResizeObserver(() => {
   else if (report && !$("today").hidden) draw();
 }).observe(document.documentElement);
 
+touch({ close() { closePanel(); draw(); }, refresh: load, busy: () => loading });
 drawStars($("skyStars"), 26);
 applyTheme();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!settings.theme) applyTheme(); });

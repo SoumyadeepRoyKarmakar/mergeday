@@ -1,6 +1,6 @@
 {
   "name": "mergeday",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Every pull request and claimed issue you have open, with the deadlines each project set, in its own words.",

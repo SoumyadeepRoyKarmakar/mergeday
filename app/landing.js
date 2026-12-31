@@ -41,6 +41,7 @@ function measure() {
 }
 
 function place(p) {
+  if (!parts || scenes.length < 2) return;
   // Skies change mostly while no text is on screen, so the words stay readable.
   const [, dawn, noon, dusk, late] = parts.skies;
   const morning = soft(p, 0.32, 0.68);
@@ -58,12 +59,16 @@ function place(p) {
   const hour = scenes[i].time + (scenes[i + 1].time - scenes[i].time) * soft(p - i, 0.12, 0.88);
   const over = (hour - 6) / 12;
   // The sun keeps to the side with the pictures, so it never passes behind words.
-  const x = small.matches ? 0.24 + over * 0.72 : 0.5 + over * 0.46;
-  const y = small.matches ? 0.8 - height(hour) * 0.38 : 0.74 - height(hour) * 0.56;
-  put(parts.sun, "transform", `translate3d(${(x * box.w).toFixed(1)}px, ${(y * box.h).toFixed(1)}px, 0)`);
+  // On a phone the only free sky is the strip above them.
+  const x = small.matches ? 0.12 + over * 0.76 : 0.5 + over * 0.46;
+  const y = small.matches ? 38 - height(hour) * 10 : (0.74 - height(hour) * 0.56) * box.h;
+  put(parts.sun, "transform", `translate3d(${(x * box.w).toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
+  if (small.matches) put(parts.sun, "opacity", Math.min(soft(hour, 5.8, 6.8), 1 - soft(hour, 18.6, 19.5)).toFixed(3));
   put(parts.sun, "visibility", hour > 5.7 && hour < 19.6 ? "visible" : "hidden");
   const moon = p < 2.5 ? soft(p, 0, 0.9) * 0.95 : 0.95 - soft(p, 4.15, 4.95) * 0.95;
-  put(parts.moon, "transform", `translate3d(0, ${(moon * box.h).toFixed(1)}px, 0)`);
+  put(parts.moon, "transform", `translate3d(0, ${((small.matches ? moon * -0.25 : moon) * box.h).toFixed(1)}px, 0)`);
+  const phase = morning < 0.5 || evening > 0.5 ? "night" : p < 1.5 ? "dawn" : p < 3.5 ? "noon" : "dusk";
+  if (document.body.dataset.phase !== phase) document.body.dataset.phase = phase;
   const clock = `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.floor((hour % 1) * 12) * 5).padStart(2, "0")}`;
   if (parts.clock.textContent !== clock) parts.clock.textContent = clock;
 
