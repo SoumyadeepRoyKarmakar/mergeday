@@ -1,12 +1,12 @@
 {
-  "name": "holdfast",
-  "version": "0.1.0",
+  "name": "mergeday",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Every pull request and claimed issue you have open, with the deadlines each project set, in its own words.",
   "license": "MIT",
   "author": "Soumyadeep Roy Karmakar",
-  "bin": { "holdfast": "cli/holdfast.js" },
+  "bin": { "mergeday": "cli/mergeday.js" },
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node --test tests/*.test.js",

@@ -3,6 +3,7 @@
 
 import { DAY, HOUR, shortDate, span, toDate } from "./time.js";
 import { strictest } from "./rules.js";
+import { lastReply, threadEvents, unanswered } from "./thread.js";
 
 export const STATUS = ["overdue", "soon", "todo", "waiting", "done", "info"];
 export const STATUS_LABEL = {
@@ -87,9 +88,18 @@ function base(kind, raw, state) {
     rules: [],
     notes: [],
     labels: (raw.labels || []).map((l) => l.name),
+    createdAt: toDate(raw.created_at),
     updatedAt: toDate(raw.updated_at),
+    events: [],
+    reply: null,
+    ask: null,
     counts: null,
   };
+}
+
+function readThread(item, user, timeline) {
+  item.events = threadEvents(user, timeline);
+  item.reply = lastReply(item.events);
 }
 
 function applyDeadline(item, due, what, now) {
@@ -158,6 +168,16 @@ export function classifyPr(pr, { user, now, window, detail }) {
   if (windowOver) item.notes.push(`${label} has ended: a merge now would not count.`);
 
   if (detail) {
+    readThread(item, user, detail.timeline);
+    if (state === "open" && item.status === "waiting") {
+      const open = unanswered(item.events);
+      const verdict = open.find((e) => e.kind === "changes" || e.kind === "approved");
+      const question = open.find((e) => e.kind === "reply" && e.asks);
+      if (verdict && verdict.kind === "changes") item.ask = `${verdict.who} asked for changes`;
+      else if (question) item.ask = `${question.who} is waiting for your answer`;
+      else if (verdict) item.headline = `Approved by ${verdict.who}, waiting to be merged`;
+      if (item.ask) { item.status = "todo"; item.headline = item.ask; }
+    }
     const timelines = [detail.timeline, ...(detail.linked || []).map((l) => l.timeline)];
     item.rules = detail.rules || [];
     const update = strictest(item.rules, "update");
@@ -212,6 +232,7 @@ export function classifyIssue(issue, { user, now, prs, detail }) {
   }
 
   if (detail) {
+    readThread(item, user, detail.timeline);
     item.rules = detail.rules || [];
     const claim = strictest(item.rules, "claim");
     const update = strictest(item.rules, "update");

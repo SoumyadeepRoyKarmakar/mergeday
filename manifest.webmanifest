@@ -1,0 +1,12 @@
+{
+  "name": "Mergeday",
+  "short_name": "Mergeday",
+  "description": "Your open pull requests and claimed issues, with the deadlines each project set.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111214",
+  "theme_color": "#111214",
+  "icons": [{ "src": "app/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

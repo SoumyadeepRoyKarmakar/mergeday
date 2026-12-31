@@ -2,96 +2,107 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Holdfast: keep every claim you make in open source</title>
-  <meta name="description" content="Every pull request and claimed issue you have open, with the deadlines each project set, quoted in their own words.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mergeday</title>
+  <meta name="description" content="Your open pull requests and claimed issues on one map, with the deadlines each project set, quoted in their own words.">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#111214">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="app/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="app/app.css">
   <script type="module" src="app/app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to your list</a>
+  <a class="skip" href="#main">Skip to content</a>
 
   <header class="bar">
-    <a class="mark" href="./" aria-label="Holdfast home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 25c0-6 3-9 8-9s8 3 8 9M16 16V5m-5 4 5-4 5 4" /></svg>
-      <span>Holdfast</span>
-    </a>
-    <div class="bar-tools" id="barTools" hidden>
-      <button class="who" id="whoButton" type="button" aria-haspopup="dialog">
-        <img id="avatar" alt="" width="24" height="24">
-        <span id="whoName"></span>
-      </button>
-      <button class="tool" id="refreshButton" type="button" aria-label="Refresh from GitHub">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
-      </button>
-      <button class="tool" id="themeButton" type="button" aria-label="Switch light or dark">
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" /></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-      </button>
+    <div class="bar-in">
+      <a class="mark" href="./" aria-label="Mergeday home">
+        <svg viewBox="0 0 32 24" aria-hidden="true"><path class="m-main" d="M2 18.5h28"/><path class="m-branch" d="M2 5.5h9c6 0 9 3.5 9 8.5v1"/><circle cx="20" cy="18.5" r="3.8"/></svg>
+        <span>Mergeday</span>
+      </a>
+      <nav class="tabs" id="tabs" aria-label="Views" hidden>
+        <button type="button" data-view="today" aria-current="page">Today</button>
+        <button type="button" data-view="merged">Merged</button>
+      </nav>
+      <div class="bar-tools">
+        <button class="jump" id="jumpButton" type="button" hidden><span>Jump to…</span><kbd id="jumpKey">Ctrl K</kbd></button>
+        <button class="tool" id="refreshButton" type="button" aria-label="Refresh from GitHub" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+        </button>
+        <button class="tool" id="themeButton" type="button" aria-label="Switch light or dark">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button class="who" id="whoButton" type="button" aria-haspopup="dialog" hidden>
+          <img id="avatar" alt="" width="26" height="26" hidden>
+          <span id="whoName"></span><span class="sr">, open settings</span>
+        </button>
+      </div>
     </div>
     <div class="progress" id="progress" aria-hidden="true"><span></span></div>
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- Start: shown until a username is set -->
     <section class="start" id="start" hidden>
-      <h1 class="start-title">Never lose an issue you claimed.</h1>
-      <p class="start-lede">
-        Projects set deadlines in comments: open a pull request within six days, post an update every two.
-        Holdfast reads those comments on everything you're working on, turns each one into a countdown,
-        and shows you the sentence it came from.
-      </p>
-      <form class="start-form" id="startForm" novalidate>
-        <label for="userInput">Your GitHub username</label>
-        <div class="start-row">
-          <span class="at" aria-hidden="true">@</span>
-          <input id="userInput" name="user" autocomplete="username" autocapitalize="off" spellcheck="false" required
-                 pattern="[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})" placeholder="octocat">
-          <button class="primary" type="submit">Show my work</button>
+      <div class="start-top">
+        <h1>Get it merged before someone else gets the issue.</h1>
+        <div>
+          <p class="start-lede">Projects bury their deadlines in comments: open a pull request in six days, post an update every two. Mergeday reads those comments and puts everything you have open on one map.</p>
+          <form id="startForm" novalidate>
+            <label for="userInput">Your GitHub username</label>
+            <div class="start-row">
+              <span aria-hidden="true">@</span>
+              <input id="userInput" name="user" autocomplete="username" autocapitalize="off" spellcheck="false" required aria-describedby="startError" placeholder="octocat">
+              <button class="go" type="submit">Show my work</button>
+            </div>
+            <p class="field-error" id="startError" role="alert"></p>
+          </form>
         </div>
-        <p class="field-error" id="startError" role="alert"></p>
-      </form>
-      <p class="start-alt"><button class="link" id="sampleButton" type="button">See it with sample data</button> first.</p>
-      <ul class="start-facts">
-        <li>Runs in your browser. It talks to api.github.com and nothing else: no account, no server, no tracking.</li>
-        <li>Works without a token for a few projects. A read-only token raises GitHub's limit from 60 to 5,000 requests an hour.</li>
-        <li>Counting merges for an event? Set its dates and Holdfast marks which merges land inside them.</li>
-      </ul>
+      </div>
+      <div class="start-map">
+        <div class="lines" id="startLines"></div>
+        <p>This is sample data. <button class="link" id="sampleButton" type="button">Open the sample</button> to click around.</p>
+      </div>
+      <p class="start-facts">It runs in your browser and talks only to GitHub: no account, no server, no tracking. Public work needs no token. With a read-only one, GitHub's limit goes from 60 to 5,000 requests an hour.</p>
     </section>
 
-    <!-- Report -->
-    <section class="report" id="report" hidden aria-live="polite">
-      <p class="sample-note" id="sampleNote" hidden>
-        Sample data with made-up projects. <button class="link" id="leaveSample" type="button">Use your own GitHub</button>
-      </p>
-
-      <div class="hero" id="hero"></div>
-      <div class="window" id="window"></div>
+    <section class="today" id="today" hidden>
+      <p class="sample-note" data-sample hidden>Sample data with made-up projects. <button class="link" type="button" data-leave-sample>Use your own GitHub</button></p>
+      <div class="brief" id="brief"></div>
+      <div class="changes" id="changes" hidden></div>
       <div class="warnings" id="warnings"></div>
-      <div class="groups" id="groups"></div>
+      <div class="lines" id="lines"></div>
+      <div class="desk">
+        <div class="list" id="list"></div>
+        <aside class="panel" id="panel" aria-label="Selected thread" tabindex="-1"></aside>
+      </div>
     </section>
+
+    <section class="merged" id="merged" hidden></section>
 
     <section class="failure" id="failure" hidden>
-      <h2 id="failureTitle">Couldn't load your work</h2>
+      <h1 id="failureTitle">Couldn't load your work</h1>
       <p id="failureText"></p>
-      <button class="primary" id="retryButton" type="button">Try again</button>
-      <button class="quiet" id="failureSettings" type="button">Change settings</button>
+      <button class="go" id="retryButton" type="button">Try again</button>
+      <button class="plain" id="failureSettings" type="button">Change settings</button>
     </section>
   </main>
 
-  <footer class="foot" id="foot" hidden>
-    <p id="footText"></p>
-  </footer>
+  <footer class="foot" id="foot" hidden><p id="footText"></p></footer>
+
+  <dialog class="palette" id="palette" aria-label="Jump to a thread or command">
+    <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a thread, a project or a command">
+    <ul id="paletteList" role="listbox" aria-label="Results"></ul>
+  </dialog>
 
   <dialog class="settings" id="settings" aria-labelledby="settingsTitle">
     <form method="dialog" id="settingsForm">
       <header>
         <h2 id="settingsTitle">Settings</h2>
-        <button class="tool" value="cancel" aria-label="Close settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        <button class="tool" value="cancel" aria-label="Close settings" formnovalidate>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </header>
 
@@ -109,9 +120,15 @@
       </fieldset>
 
       <fieldset>
+        <legend>Reminders</legend>
+        <label class="check"><input id="setNotify" type="checkbox"> Notify me a day and three hours before a deadline</label>
+        <p class="hint">Works while Mergeday is open in a tab or as an installed app. For reminders when it's closed, download the calendar.</p>
+      </fieldset>
+
+      <fieldset>
         <legend>Event window</legend>
-        <p class="hint">For programs that count merges between two dates. Leave it off for everyday work.</p>
         <label class="check"><input id="setWindowOn" type="checkbox"> Count merges between two dates</label>
+        <p class="hint">For programs such as a winter of code or a hackathon.</p>
         <div class="window-fields" id="windowFields">
           <label for="setLabel">Name</label>
           <input id="setLabel" placeholder="Winter of Code">
@@ -131,21 +148,21 @@
       <fieldset>
         <legend>Take it with you</legend>
         <div class="actions">
-          <button class="quiet" id="exportIcs" type="button">Download calendar</button>
-          <button class="quiet" id="copyMarkdown" type="button">Copy status as Markdown</button>
-          <button class="quiet" id="copyLink" type="button">Copy setup link</button>
+          <button class="plain" id="exportIcs" type="button">Download calendar</button>
+          <button class="plain" id="copyMarkdown" type="button">Copy status as Markdown</button>
+          <button class="plain" id="copyLink" type="button">Copy setup link</button>
         </div>
-        <p class="hint">The setup link carries your username and event dates, never your token. Share it with a cohort so everyone starts with the same window.</p>
+        <p class="hint">The setup link carries your username and event dates, never your token.</p>
       </fieldset>
 
       <footer>
-        <button class="quiet" value="cancel">Cancel</button>
-        <button class="primary" id="saveSettings" value="save">Save and refresh</button>
+        <button class="plain" value="cancel" formnovalidate>Cancel</button>
+        <button class="go" id="saveSettings" value="save">Save and refresh</button>
       </footer>
     </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <noscript><p class="noscript">Holdfast needs JavaScript to read your work from GitHub.</p></noscript>
+  <noscript><p class="noscript">Mergeday needs JavaScript to read your work from GitHub.</p></noscript>
 </body>
 </html>

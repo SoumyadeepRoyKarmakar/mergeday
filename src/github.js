@@ -22,7 +22,7 @@ export function memoryCache() {
 }
 
 /** A localStorage-backed cache that drops old entries when space runs out. */
-export function storageCache(storage, prefix = "holdfast:etag:", limit = 400) {
+export function storageCache(storage, prefix = "mergeday:etag:", limit = 400) {
   const indexKey = `${prefix}index`;
   const readIndex = () => {
     try { return JSON.parse(storage.getItem(indexKey) || "[]"); } catch { return []; }
@@ -126,7 +126,14 @@ export class GitHub {
   }
 
   async timeline(repo, number) {
-    return this.get(`/repos/${repo}/issues/${number}/timeline?per_page=100`);
+    // Oldest first, 100 at a time, so a long thread's newest comments are on a later page.
+    const all = [];
+    for (let page = 1; page <= 5; page++) {
+      const events = await this.get(`/repos/${repo}/issues/${number}/timeline?per_page=100${page > 1 ? `&page=${page}` : ""}`);
+      all.push(...events);
+      if (events.length < 100) break;
+    }
+    return all;
   }
 }
 

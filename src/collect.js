@@ -105,6 +105,7 @@ export async function collect(github, options) {
   return {
     user,
     now,
+    since,
     window,
     items: sorted,
     summary: summarize(sorted, window),

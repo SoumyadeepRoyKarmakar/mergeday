@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Holdfast in the terminal: node cli/holdfast.js <username> [options]
+// Mergeday in the terminal: node cli/mergeday.js <username> [options]
 
 import fs from "node:fs";
 import { collect } from "../src/collect.js";
@@ -8,7 +8,7 @@ import { STATUS, STATUS_LABEL } from "../src/model.js";
 import { toICS, toMarkdown } from "../src/export.js";
 import { dayEnd, dayStart, shortDateTime, span } from "../src/time.js";
 
-const HELP = `Usage: holdfast <github-username> [options]
+const HELP = `Usage: mergeday <github-username> [options]
 
 Every pull request and claimed issue you have open, with the deadlines each
 project set in its comments.
@@ -88,7 +88,7 @@ async function main() {
   if (opts.markdown) { process.stdout.write(toMarkdown(report)); return 0; }
 
   const s = report.summary;
-  console.log(paint("1", `Holdfast for @${report.user}`) + paint("90", `  ${shortDateTime(report.now)}`));
+  console.log(paint("1", `Mergeday for @${report.user}`) + paint("90", `  ${shortDateTime(report.now)}`));
   const facts = [`${s.yourMove} need your move`, `${s.open} open PRs`];
   if (window) facts.push(`${s.counted} merges count for ${window.label}`);
   console.log(facts.join(", "));

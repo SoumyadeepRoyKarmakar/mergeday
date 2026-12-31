@@ -31,9 +31,9 @@ export function toICS(report, { remindHours = 6 } = {}) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Holdfast//Contribution deadlines//EN",
+    "PRODID:-//Mergeday//Contribution deadlines//EN",
     "CALSCALE:GREGORIAN",
-    "X-WR-CALNAME:Holdfast deadlines",
+    "X-WR-CALNAME:Mergeday deadlines",
   ];
   for (const item of report.items.filter((i) => i.due && ["overdue", "soon", "todo", "waiting"].includes(i.status))) {
     const start = new Date(item.due);
@@ -41,7 +41,7 @@ export function toICS(report, { remindHours = 6 } = {}) {
     const proof = item.rules[0] ? `\n\n"${item.rules[0].quote}" (${item.rules[0].author})` : "";
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${item.id.replace(/[^\w.-]/g, "-")}-${(item.dueWhat || "due").replace(/\W+/g, "-").toLowerCase()}@holdfast`,
+      `UID:${item.id.replace(/[^\w.-]/g, "-")}-${(item.dueWhat || "due").replace(/\W+/g, "-").toLowerCase()}@mergeday`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${icsDate(start)}`,
       `DTEND:${icsDate(end)}`,
@@ -79,4 +79,13 @@ export function toMarkdown(report) {
     lines.push("");
   }
   return lines.join("\n").trim() + "\n";
+}
+
+/** Merged pull requests by project, for a README, a report or an application. */
+export function mergedMarkdown(items) {
+  const merged = items.filter((i) => i.state === "merged").sort((a, b) => b.mergedAt - a.mergedAt);
+  const byRepo = new Map();
+  for (const item of merged) byRepo.set(item.repo, [...(byRepo.get(item.repo) || []), item]);
+  return [...byRepo].map(([repo, list]) =>
+    `**${repo}**\n${list.map((i) => `- [${i.title.replace(/[[\]]/g, "")}](${i.url}), merged ${shortDate(i.mergedAt)} ${i.mergedAt.getFullYear()}`).join("\n")}`).join("\n\n") + "\n";
 }
