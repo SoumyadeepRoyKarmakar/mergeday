@@ -59,6 +59,16 @@ node cli/mergeday.js octocat --ics deadlines.ics # calendar file with reminders
 
 Set `GITHUB_TOKEN` for the higher limit. Node 18 or newer, no dependencies.
 
+### On Android
+
+```sh
+npm run apk
+```
+
+This builds `dist/mergeday.apk` for Android 10 and later. It needs a JDK and the Android 35 SDK, which Android Studio installs, and downloads nothing else. Reminders also arrive when the app is closed, based on the last time it read GitHub.
+
+It's signed with your Android debug key, which is fine for your own phone. To give it to others, set `MERGEDAY_KEYSTORE` to a release key and keep that key safe: updates only install when they're signed with the same one.
+
 ## How it reads deadlines
 
 For each open pull request, the issues it closes, and each issue assigned to you, Mergeday reads the thread's timeline once and looks at comments from the repository's owner, members, collaborators and bots. Sentences are read clause by clause, so one sentence can carry two rules. It understands numbers as digits or words, and hours, days and weeks.

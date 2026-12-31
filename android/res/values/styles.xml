@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="night">#13204a</color>
+    <!-- DayNight, so the page follows the phone's light or dark setting. -->
+    <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorAccent">#ff8a4c</item>
+    </style>
+</resources>

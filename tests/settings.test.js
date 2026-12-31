@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ignoreRepository, inQuietHours, makeBackup, normalizeSettings, readBackup, reminderStage } from "../src/settings.js";
+import { ignoreRepository, inQuietHours, makeBackup, normalizeSettings, planReminders, readBackup, reminderStage } from "../src/settings.js";
 
 test("adding a repository to the skip setting normalizes and deduplicates it", () => {
   assert.deepEqual(ignoreRepository(["Other/Repo", "OWNER/REPO"], "owner/repo"), ["other/repo", "owner/repo"]);
@@ -42,4 +42,14 @@ test("a backup survives the round trip, never holds a token, and rejects other f
   assert.deepEqual(back.marks, { "a/b#1": { note: "rebase", until: "2027-01-02T08:00:00.000Z" } });
   assert.deepEqual(readBackup('{"app":"mergeday","version":1,"marks":{"x":{"until":"never","evil":1}}}').marks, {});
   for (const bad of ["", "[]", "null", '{"app":"other","version":1}']) assert.equal(readBackup(bad), null);
+});
+
+test("reminders are planned ahead, wait for quiet hours, and never pass the deadline", () => {
+  const at = (d, hh) => +new Date(2027, 0, d, hh);
+  const quiet = { on: true, from: "22:00", to: "08:00" };
+  const plan = (due, leads, now, q = quiet) => planReminders([{ id: "a/b#1", due: new Date(due) }, { id: "c/d#2", due: null }], { leads, quiet: q }, now).map((r) => [r.at, r.lead]);
+  assert.deepEqual(plan(at(5, 12), [72, 24, 3], at(3, 0)), [[at(4, 12), 24], [at(5, 9), 3]]);
+  assert.deepEqual(plan(at(5, 9), [3, 1], at(4, 0)), [[at(5, 8), 1]]);
+  assert.deepEqual(plan(at(5, 7), [3], at(4, 0)), []);
+  assert.deepEqual(plan(at(5, 7), [3], at(4, 0), { on: false }), [[at(5, 4), 3]]);
 });

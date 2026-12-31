@@ -1,4 +1,5 @@
 // Small helpers shared by every view.
+import { phone } from "./android.js";
 import { shortDate } from "../src/time.js";
 
 export const $ = (id) => document.getElementById(id);
@@ -22,17 +23,19 @@ export function toast(text, undo) {
 }
 
 export function download(name, text, type) {
+  if (phone) return phone.save(name, text, type);
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement("a"), { href: url, download: name });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }
 
 export async function copy(text, done) {
   try {
-    await navigator.clipboard.writeText(text);
+    if (phone) phone.copy(text); else await navigator.clipboard.writeText(text);
     toast(done);
     return true;
   } catch {

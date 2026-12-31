@@ -1,8 +1,9 @@
+import { phone } from "./android.js";
 import { collect } from "../src/collect.js";
 import { GitHub, GitHubError, storageCache } from "../src/github.js";
 import { nextDeadline, sortItems, summarize } from "../src/model.js";
 import { mergedMarkdown, toICS, toMarkdown } from "../src/export.js";
-import { ignoreRepository, inQuietHours, isUser, migrateStorage, normalizeSettings, reminderStage } from "../src/settings.js";
+import { ignoreRepository, inQuietHours, isUser, migrateStorage, normalizeSettings, planReminders, reminderStage } from "../src/settings.js";
 import { DAY, dayEnd, dayStart, shortDateTime, span } from "../src/time.js";
 import { LIVE, brief, changesSince, draftComment, draftKinds, isSnoozed, morningIn, reviveReport, shortRef, snapshot, statusNow } from "../src/desk.js";
 import { sampleBaseline, sampleReport } from "./sample.js";
@@ -13,7 +14,7 @@ import { paintSky } from "./sky.js";
 import { drawWeek, updateCountdown, weekSkeleton } from "./week.js";
 import { changesHTML, groupsOf, listHTML, listSkeleton, mergedHTML, panelHTML, projectsHTML, warningsHTML } from "./views.js";
 
-const KEY = { settings: "mergeday:settings", token: "mergeday:token", report: "mergeday:report", marks: "mergeday:marks", seen: "mergeday:seen", told: "mergeday:told" };
+const KEY = { settings: "mergeday:settings", token: "mergeday:token", report: "mergeday:report", marks: "mergeday:marks", seen: "mergeday:seen", told: "mergeday:told", planned: "mergeday:planned" };
 const REFRESH_EVERY = 10 * 60_000;
 const wide = matchMedia("(min-width: 940px)");
 
@@ -299,6 +300,7 @@ function render() {
   for (const el of $("merged").querySelectorAll("[data-w]")) el.style.width = `${el.dataset.w}%`;
   renderFoot();
   renderTitle();
+  planAhead();
 }
 
 /** Projects in the side menu, most pressing first, and how many threads are waiting for you. */
@@ -386,7 +388,7 @@ function renderFoot() {
   $("whoWhen").textContent = settings.sample ? "Sample data" : `Read ${ago(report.now).replace(" today", "")}`;
   if (settings.sample) { $("footText").textContent = "Sample data with made-up projects. Nothing was read from GitHub."; return; }
   const core = !stale && report.rate && report.rate.core;
-  $("footText").textContent = `Read from GitHub at ${ago(report.now)}.${core ? ` ${core.remaining} of ${core.limit} requests left this hour.` : ""} Refreshes every 10 minutes while open. Your notes stay in this browser.`;
+  $("footText").textContent = `Read from GitHub at ${ago(report.now)}.${core ? ` ${core.remaining} of ${core.limit} requests left this hour.` : ""} Refreshes every 10 minutes while open. Your notes stay on this device.`;
 }
 
 function renderTitle() {
@@ -511,7 +513,7 @@ function markSeen() {
 function calendar(items, name) {
   const dated = items.filter((i) => i.due && LIVE.includes(i.status));
   if (!dated.length) return toast("No deadlines to export right now.");
-  download(name, toICS({ ...report, items: dated }), "text/calendar");
+  if (!download(name, toICS({ ...report, items: dated }), "text/calendar")) return toast("The calendar file couldn't be saved.");
   toast(dated.length === 1 ? "Calendar event downloaded. Open it to add the reminder." : `${dated.length} deadlines downloaded as a calendar file.`);
 }
 
@@ -560,11 +562,24 @@ function notify(title, options) {
   }
 }
 
+/** On a phone, Android keeps the reminders still to come, so they arrive with the app closed. */
+function planAhead() {
+  if (!phone || settings.sample || !report) return;
+  const now = Date.now();
+  const on = settings.notify && Notification.permission === "granted";
+  const plan = on ? planReminders(report.items.filter((i) => LIVE.includes(i.status)), settings, now) : [];
+  phone.plan(JSON.stringify(plan.map((r) => ({ at: r.at, title: shortRef(r.item), body: `${r.item.dueWhat} within ${span(+r.item.due - r.at)}.`, tag: `${r.item.id} ${+r.item.due}` }))));
+  // Those count as told, so opening the app later doesn't repeat them.
+  const ahead = plan.map((r) => `${r.item.id} ${+r.item.due} ${r.lead}`);
+  write(KEY.planned, [...new Set([...(on ? read(KEY.planned, []) : []), ...ahead])].filter((k) => Number(k.split(" ").at(-2)) > now));
+}
+
 /** One notification for each lead time chosen in settings. In quiet hours they wait. */
 async function remind(now) {
   if (!settings.notify || settings.sample || !("Notification" in window) || Notification.permission !== "granted") return;
   if (inQuietHours(new Date(now), settings.quiet)) return;
   const told = read(KEY.told, {});
+  const planned = phone ? read(KEY.planned, []) : [];
   let changed = false;
   for (const item of report.items) {
     if (!item.due || !LIVE.includes(item.status)) continue;
@@ -574,6 +589,7 @@ async function remind(now) {
     if (!stage || (told[key] && told[key] <= stage)) continue;
     told[key] = stage;
     changed = true;
+    if (planned.includes(`${key} ${stage}`)) continue;
     notify(shortRef(item), { body: `${item.dueWhat} within ${span(left)}.`, tag: key });
   }
   if (changed) write(KEY.told, Object.fromEntries(Object.entries(told).filter(([k]) => Number(k.split(" ").at(-1)) > now)));
@@ -741,7 +757,7 @@ initSettings({
   setToken,
   remembered: () => !!localStorage.getItem(KEY.token),
   marks: () => read(KEY.marks, {}),
-  save: saveSettings,
+  save() { saveSettings(); planAhead(); },
   beforeOpen: closePanel,
   look() { applyTheme(); draw(); },
   redraw() { if (report) renderPanel(true); },
@@ -760,6 +776,7 @@ initSettings({
     for (const store of [localStorage, sessionStorage]) for (const key of Object.keys(store)) if (key.startsWith("mergeday:")) store.removeItem(key);
     history.replaceState(null, "", location.pathname);
     clearTimeout(refreshTimer);
+    phone?.plan("[]");
     epoch++;
     report = null;
     settings = loadSettings();
@@ -767,7 +784,7 @@ initSettings({
     applyTheme();
     start();
     scrollTo(0, 0);
-    toast("Everything Mergeday kept in this browser is gone.");
+    toast("Everything Mergeday kept on this device is gone.");
   },
 });
 $("whoButton").addEventListener("click", () => openSettings());
@@ -803,7 +820,7 @@ document.addEventListener("visibilitychange", () => {
   if (report && !settings.sample && Date.now() - report.now > REFRESH_EVERY) load();
 });
 setInterval(tick, 1000);
-if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!phone && "serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 if (settings.sample || settings.user) open();
 else start();

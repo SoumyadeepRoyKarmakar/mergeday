@@ -76,6 +76,24 @@ export function inQuietHours(date, { on, from, to }) {
   return from < to ? now >= from && now < to : now >= from || now < to;
 }
 
+/** Reminders still ahead, soonest first. One that falls in quiet hours waits until they end. */
+export function planReminders(items, { leads, quiet }, now) {
+  const plan = new Map();
+  for (const item of items) {
+    if (!item.due) continue;
+    for (const lead of leads) {
+      let at = +item.due - lead * 3600_000;
+      if (at <= now) continue;
+      while (at < +item.due && inQuietHours(new Date(at), quiet)) at = Math.floor(at / 60_000 + 1) * 60_000;
+      if (at >= +item.due) continue;
+      // Two that waited for the same morning are one reminder.
+      const key = `${item.id} ${at}`;
+      if (!plan.has(key) || plan.get(key).lead > lead) plan.set(key, { item, at, lead });
+    }
+  }
+  return [...plan.values()].sort((a, b) => a.at - b.at).slice(0, 60);
+}
+
 /* ---------- Backup ---------- */
 
 /** Everything worth keeping. The token is left out on purpose. */

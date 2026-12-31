@@ -1,6 +1,7 @@
 // The settings window. Each section shows its current value in the menu, and
 // every change is saved as it's made.
 
+import { phone as android } from "./android.js";
 import { GitHub } from "../src/github.js";
 import { LEADS, ignoreRepository, isRepository, isUser, makeBackup, readBackup } from "../src/settings.js";
 import { DAY, dayEnd, dayStart, isoDay, shortDate } from "../src/time.js";
@@ -158,7 +159,7 @@ function changeWindow() {
 async function changeNotify() {
   if ($("setNotify").checked && Notification.permission !== "granted" && await Notification.requestPermission() !== "granted") {
     $("setNotify").checked = false;
-    toast("Notifications are blocked for this site in your browser.");
+    toast(android ? "Allow notifications for Mergeday in Android's settings first." : "Notifications are blocked for this site in your browser.");
   }
   app.settings.notify = $("setNotify").checked;
   toggles();
@@ -273,7 +274,7 @@ const CLICK = {
     }
     copy(`${location.origin}${location.pathname}?${q}`, "Setup link copied. It doesn't include your token.");
   },
-  backUp: () => { download(`mergeday-${isoDay(new Date())}.json`, makeBackup(app.settings, app.marks(), Date.now()), "application/json"); toast("Backup downloaded. It doesn't include your token."); },
+  backUp: () => { const kept = download(`mergeday-${isoDay(new Date())}.json`, makeBackup(app.settings, app.marks(), Date.now()), "application/json"); toast(kept ? "Backup downloaded. It doesn't include your token." : "The backup couldn't be saved."); },
   restoreFile: () => $("restoreInput").click(),
   clearAll,
 };
