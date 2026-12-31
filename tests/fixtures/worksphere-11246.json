@@ -1,0 +1,185 @@
+[
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:03:46Z",
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:03:46Z",
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:03:46Z",
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:03:47Z",
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:03:47Z",
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:03:47Z",
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-18T16:04:04Z",
+  "author_association": "NONE",
+  "body": "🎉 Thanks for opening this issue!\nWe appreciate your contribution.\nPlease ensure:\n- ✅ Clear description\n- ✅ Expected behavior\n- ✅ Screenshots if possible\n---\n🔔 **Update for Contributors:**\nThe limit for active assigned issues per person has been increased to 10 (previously 5).\nYou can claim this issue by posting a comment with exactly:\n`/claim`\nYou will have 6 days to complete it! 🚀\n---\n💡 **Connect & Support:**\n- ⭐ Star the [WorkSphere repository](https://github.com/SatyamPandey-07/WorkSphere) to show your support!\n- 👤 Follow the maintainer on GitHub: [@SatyamPandey-07](https://github.com/SatyamPandey-07)\n- 💼 Connect on LinkedIn: [Satyam Pandey](https://www.linkedin.com/in/satyam-pandey-0b246432a/)\n- 💬 Have questions or queries? Join our [WhatsApp Group](https://chat.whatsapp.com/LOlGGwIVKkXFBETnZlxDCF) or contact via phone at `+91 9820866720`.",
+  "html_url": "https://github.com/SatyamPandey-07/WorkSphere/issues/11246#issuecomment-7845899207",
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "actor": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-18T16:04:04Z",
+  "actor": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-19T02:12:47Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "/claim",
+  "html_url": "https://github.com/SatyamPandey-07/WorkSphere/issues/11246#issuecomment-7859053441",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "assigned",
+  "created_at": "2026-12-19T02:13:00Z",
+  "actor": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "assignee": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-19T02:13:01Z",
+  "author_association": "NONE",
+  "body": "Hey @SoumyadeepRoyKarmakar, awesome to have you on board for this! 🚀\n\nWe've officially assigned issue #11246 to you. Be sure to check out our [CONTRIBUTING.md](https://github.com/SatyamPandey-07/WorkSphere/blob/main/CONTRIBUTING.md) before starting, and keep your PR scoped to this issue for an easier review process.\n\n⏳ Try to open a PR within 6 days. If you need extra time, just drop a quick progress update here and you can keep going.\n\nCan't wait to see your work. Happy coding! ✨",
+  "html_url": "https://github.com/SatyamPandey-07/WorkSphere/issues/11246#issuecomment-7859056805",
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "actor": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-19T02:13:03Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-19T02:13:03Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-19T02:32:37Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-19T11:49:57Z",
+  "author_association": "OWNER",
+  "body": "@SoumyadeepRoyKarmakar join the whatsapp grp tooo",
+  "html_url": "https://github.com/SatyamPandey-07/WorkSphere/issues/11246#issuecomment-7866516961",
+  "user": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-19T11:49:58Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-19T11:49:58Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-19T11:52:37Z",
+  "author_association": "OWNER",
+  "body": "https://chat.whatsapp.com/LOlGGwIVKkXFBETnZlxDCF",
+  "html_url": "https://github.com/SatyamPandey-07/WorkSphere/issues/11246#issuecomment-7866563847",
+  "user": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SatyamPandey-07",
+   "type": "User"
+  }
+ }
+]

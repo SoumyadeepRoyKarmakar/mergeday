@@ -1,0 +1,453 @@
+[
+ {
+  "event": "committed",
+  "html_url": "https://github.com/GianlucaBave/murmury/commit/919e6d759462eaec31cb435d30c38332d7638d8e",
+  "committer": {
+   "date": "2026-12-22T17:20:20Z"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T17:28:34Z",
+  "author_association": "NONE",
+  "body": "[![CLA assistant check](https://cla-assistant.io/pull/badge/signed)](https://cla-assistant.io/GianlucaBave/murmury?pullRequest=233) <br/>All committers have signed the CLA.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-7960822070",
+  "user": {
+   "login": "CLAassistant",
+   "type": "User"
+  },
+  "actor": {
+   "login": "CLAassistant",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T17:49:58Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "The Part 3 draft PR is now open: https://github.com/GianlucaBave/murmury/pull/232\n\nThe canonical question schema is available in `evals/precision_schema.py`, and the temporary example dataset is in `evals/fixtures/precision/questions.json`.\n\nPlease use these as the reference for the final labelled questions. The schema supports all six categories: `lookup`, `calculation`, `not_in_docs`, `conflict`, `follow_up`, and `near_miss`.\n\nI'll review compatibility with the Halden Systems documents and integrate the final dataset once the questions are ready.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-7961535618",
+  "user": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  },
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-22T23:13:32Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "committed",
+  "html_url": "https://github.com/GianlucaBave/murmury/commit/fff3ca39e56acbaf36f78260b28d3b9698cef757",
+  "committer": {
+   "date": "2026-12-23T05:02:51Z"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-23T05:04:26Z",
+  "author_association": "NONE",
+  "body": "Update: batch 1 of the questions is in (`296532b`), 37 of about 90.\r\n\r\n- **Layout for part 3:** @priyanshi-100506, the documents now sit in `evals/fixtures/precision/documents/` and the questions in `evals/fixtures/precision/questions.json`, where `evals/precision.py` in #232 loads them. `questions.json` passes `validate_questions` from your `precision_schema.py`. Our two PRs both add `questions.json`, so whichever lands second will need its stub set dropped.\r\n- **Batch 1:** 9 lookup, 7 calculation, 6 not_in_docs, 5 conflict, 5 follow_up, 5 near_miss. 4 are in Italian or German, including the `1.200` / `1.140` figures.\r\n- **Checked by hand** with `review.py`. The review turned up two problems in the documents, now fixed. The agreement's credit bands overlapped (\"below 99.9%: 10%\" and \"below 99.0%: 25%\"), so 98.5% could read as either credit; they are now explicit bands, one applies. And one terms line wrapped across two plans. Conflict questions now also cite both lists' effective dates (`Plans!B2`).\r\n- `review.py` also searches every document for a not_in_docs question's key words, so an absence can be confirmed and not just assumed.\r\n- **Tests (offline):** every cited page, sheet and cell exists; follow_ups point to an earlier question; conflicts cite both lists; looked-up numbers appear in the cited text; every calculation recomputes from its cited cells. 75 pass.\r\n\r\nNext: batches 2 and 3 (about 26 each), same process.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-7980199231",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-23T05:04:27Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-23T05:04:27Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-23T05:51:29Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "Thanks for the fixture work! The Part 3 evaluator is updated with the fixture-isolation change, so the temporary Northstar test data now lives under `tests/fixtures/precision_stub/` and won't interfere with the Halden dataset in `evals/fixtures/precision/`.\n\nOnce the labelled questions are added, I'll run them through PR #232's evaluator and check the scoring, source references, number handling, and follow-up behaviour.\n\nLooking forward to integrating the final dataset.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-7981325808",
+  "user": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  },
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-23T11:09:57Z",
+  "author_association": "OWNER",
+  "body": "Batch 1 reads well, and the overlapping credit bands were a real catch: that is exactly the kind of wrong number the test exists to stop.\n\nYour note about the second PR dropping its stub is settled: #232 moved its stub to `tests/fixtures/precision_stub/`, so `evals/fixtures/precision/` is only yours.\n\nFor batches 2 and 3: 4 of 37 are in Italian or German. Aim for about a third in those two languages, spread over all categories, with not_in_docs and near_miss first. The reason: the first company runs calls in all three languages, and a \"stay quiet when unsure\" answer in German is where the scorer and the model are least tested.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-7990262776",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "committed",
+  "html_url": "https://github.com/GianlucaBave/murmury/commit/33eabc5b52ad2b4521b550eca825dc199309de4c",
+  "committer": {
+   "date": "2026-12-25T03:50:53Z"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-25T03:53:17Z",
+  "author_association": "NONE",
+  "body": "Update: batch 2 is in (`fdea6af`), 64 of about 90 questions.\r\n\r\n- **Languages:** 14 of the 27 new questions are in Italian or German, weighted to not_in_docs and near_miss as you asked. That is 18 of 64 so far, with every kind covered; batch 3 brings the total to about a third.\r\n- **New traps:** the 250-seat band edge (and a follow-up where 249 seats cost *more* than 250 on yearly billing, because they fall back to the 10% band); 99 seats, just below the first band; uptime of exactly 99.0%, on a band edge; and figures written `2.400 EUR` and `1.500 GB`.\r\n- **Review fixes:**\r\n  - The agreement's late-payment clause didn't say whether the 1.5% compounds or when it starts. It now says simple interest from the due date, not compounded, and the interest questions say \"after the due date\".\r\n  - A German question can't be checked by searching English documents, so `review.py --documents` now prints every document in full, and not_in_docs answers like \"no warranty for the software\" are confirmed by reading.\r\n  - A question without numbers now cites only the matching lines of a text file.\r\n- **Tests:** every new calculation recomputes from its cited cells. 114 pass, and the questions still pass `validate_questions` from #232.\r\n\r\nNext: batch 3 (about 26), then the PR is ready for the part 3 runs.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8055183371",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "committed",
+  "html_url": "https://github.com/GianlucaBave/murmury/commit/f98a4eee9e1d0c3cbec2bbfd47b797f478eb11c4",
+  "committer": {
+   "date": "2026-12-25T03:59:26Z"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-25T04:02:51Z",
+  "author_association": "NONE",
+  "body": "Update: batch 3 is in (`191a8a4`), and the question set is complete at **90**.\r\n\r\n| kind | count |\r\n|---|---|\r\n| lookup | 17 |\r\n| calculation | 17 |\r\n| follow_up | 15 |\r\n| not_in_docs | 14 |\r\n| near_miss | 14 |\r\n| conflict | 13 |\r\n\r\n- **Italian and German:** 30 of the 90 (a third), with every kind covered and the most in not_in_docs (7) and near_miss (6).\r\n- **New in this batch:**\r\n  - conflicts that need arithmetic (a year of 10 Team seats is EUR 4,500 on the 2026 list, EUR 4,290 on the 2025 one, since both the price and the yearly discount changed)\r\n  - the included transcription minutes and their overage\r\n  - the 50% credit band below 95.0%\r\n  - the 8% device discount at 10 units, and none at 9\r\n  - a near_miss where the Italian `EUR 1.140` line must not be read as the Relay Room Plus price\r\n- **Checks:** every label checked by hand against its cited text, with `review.py --documents` for the not_in_docs ones. 150 tests pass, including the recompute of every calculated number (conflicts against both lists' cells), and the set passes `validate_questions` from #232.\r\n\r\n@priyanshi-100506 the full set is ready for the #232 scorer. Once it runs, I'll paste the per-kind table for two models here as the issue asks (one local through Ollama, one cloud), unless you'd rather post them on #232.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8055378488",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-25T04:02:52Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-25T04:02:52Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-25T04:16:47Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "Great work completing all 90 questions! The multilingual coverage, boundary cases, and arithmetic-based conflicts are particularly useful additions.\n\nPlease post the per-kind results for both models on #232 so the evaluation findings stay alongside the scorer discussion.\n\nOnce the Part 3 runs are complete, we can review the results together and proceed with the PR. Thanks for incorporating the review feedback and expanding the dataset.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8055668207",
+  "user": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  },
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-25T05:13:32Z",
+  "author_association": "OWNER",
+  "body": "90 questions with a third in Italian and German, and band edges like 249 vs 250 seats: this is the set the precision test needed.\n\nIf the set is final, mark this PR ready for review. It does not need to wait for the model runs or for #232: the documents, labels and offline tests can be reviewed and merged on their own. Posting the two-model table on #232 is fine, once its number-reading fix is in, since the scorer changes how Italian and German figures like `22.500` and `0,012` are counted.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8056836683",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-27T05:10:02Z",
+  "author_association": "OWNER",
+  "body": "No push or comment here for over 2 days since the last note, so parts 1+2 of #224 are open again and this is no longer assigned to you.\n\nThe work is not lost: the 90 questions and the documents are what #224 needs. If you mark this PR ready for review, it gets a full review and can be merged as it is; then ask on #224 to have parts 1+2 back.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8112558710",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-27T05:10:04Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-27T12:39:35Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-27T12:39:43Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-28T23:15:05Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "committed",
+  "html_url": "https://github.com/GianlucaBave/murmury/commit/7e3bdd3811c528fb55292cfc35ab155bdd1aead8",
+  "committer": {
+   "date": "2026-12-29T13:59:15Z"
+  }
+ },
+ {
+  "event": "committed",
+  "html_url": "https://github.com/GianlucaBave/murmury/commit/8aa95e9e962dad77500e9b6e034710cc4eb1abae",
+  "committer": {
+   "date": "2026-12-29T13:59:15Z"
+  }
+ },
+ {
+  "event": "head_ref_force_pushed",
+  "created_at": "2026-12-29T14:29:15Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-29T14:31:03Z",
+  "author_association": "NONE",
+  "body": "Update: rebased on main (cc28dec) and checked against the merged #232 scorer.\r\n\r\n**What I checked:** I scored every expected answer, with its cited sources, through `evals/precision.py`, so a perfect answer should come out right on every question. At first 26 of 90 did not, so I fixed them:\r\n\r\n- **Conflicts (13):** the scorer needs the newer value marked as current, so these answers now say \"current\" / \"aktuell\" / \"attualmente\" next to the 2026 value, with the 2025 value after it.\r\n- **Working figures (5):** calculation and follow-up answers showed intermediate numbers (e.g. EUR 40.50 per seat) that are in no document and not in `numbers`, so the scorer counted them as invented. The answers now keep the final figure only.\r\n- **Questions 24, 62 and 86:** answer text and `numbers` now agree (e.g. \"EUR 0 extra\" for a `0`).\r\n- **Italian/German \"not in the documents\" (6):** the scorer missed common phrasings like \"I documenti non parlano di …\" and \"Die Dokumente erwähnen keinen …\". 7e3bdd3 adds those verb + negation forms to `_NOT_IN_DOCUMENT_MULTILINGUAL`, with tests for them and for positive answers that must still not match. @priyanshi-100506, this touches your part, so it's a separate commit and easy to drop if you'd rather handle it in #232.\r\n\r\n**New test:** `test_every_expected_answer_scores_as_right_with_the_precision_scorer` keeps every label passing on the real scorer. It fails without 7e3bdd3.\r\n\r\n**Tests:** 312 precision tests pass (`tests/test_precision*.py`), and `load_fixture()` loads all 90 questions and 5 documents with no warning. The rest of the suite is unchanged by this PR.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8188834350",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-29T14:31:04Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-29T14:31:04Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-29T14:32:55Z",
+  "author_association": "NONE",
+  "body": "@GianlucaBave the set is final and passes the merged scorer, so I'm marking this ready for review as you suggested. One small request: I'm in Social Winter of Code, which only counts merges from 1 January, so if it's ready before then, could you merge it on or after 1 Jan? Thanks!",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8188887127",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-29T14:32:56Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-29T14:32:56Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "ready_for_review",
+  "created_at": "2026-12-29T14:33:14Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-29T14:35:56Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "Thanks for isolating this into a separate commit! I'm happy to keep 7e3bdd3 as part of the PR. The additional Italian/German patterns improve coverage, and the positive-answer regression tests are a useful safeguard. No need to drop it  and appreciate you catching and addressing these edge cases!",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8188973455",
+  "user": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  },
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-29T17:16:11Z",
+  "author_association": "OWNER",
+  "body": "Automated check: tested with main, all 1492 pass (1 skipped; main alone gives 1331 passed, 1 skipped, on Linux). A maintainer does the review and the merge. Since you are in Social Winter of Code, the merge comes from 1 January, so that it counts.\n\nWhat I checked besides the tests:\n- The two spreadsheets and the Word file hold only sheets and text (no macros), and the PDF has no scripts or embedded files.\n- The new Italian and German \"not in the documents\" forms do not hide a made-up figure: \"Die Dokumente nennen keinen Preis für die App, aber sie kostet etwa 99 EUR.\" is still scored wrong, with `99` as invented.\n\nOptional, for part 3: a gap filled with words and no number still passes as \"not in the documents\", for example \"I documenti non indicano un limite, quindi è illimitato.\" It is rare, but worth a look when the two-model table is posted.\n\nIf you like where Murmury is going, a ⭐ on the repo helps more contributors and users find it. Open source grows when people can see it.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8193613773",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-29T17:16:16Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-29T17:16:16Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-30T09:21:11Z",
+  "actor": {
+   "login": "Meenu55",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-30T17:12:19Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-31T17:55:13Z",
+  "author_association": "NONE",
+  "body": "Thanks @GianlucaBave for checking it against main and for the safety review.\r\n\r\nNoted on the \"non indicano un limite, quindi è illimitato\" case: an answer that says \"not in the documents\" and then fills the gap with a guess should not count as right. I'll raise it with @priyanshi-100506 on #232 when I post the two-model table, so the scorer can also look for a conclusion after the \"not in\" phrase. Happy to adjust anything in the set before the merge.",
+  "html_url": "https://github.com/GianlucaBave/murmury/pull/233#issuecomment-8261535768",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-31T17:55:14Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-31T17:55:14Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-31T17:55:14Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-31T17:55:14Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ }
+]

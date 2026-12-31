@@ -1,0 +1,484 @@
+[
+ {
+  "event": "labeled",
+  "created_at": "2026-12-15T16:44:08Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "labeled",
+  "created_at": "2026-12-15T16:44:08Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-15T22:37:51Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "@GianlucaBave I want to try this.....",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7752175483",
+  "user": {
+   "login": "Babin123456",
+   "type": "User"
+  },
+  "actor": {
+   "login": "Babin123456",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-15T22:37:52Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-15T22:37:52Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-15T23:04:16Z",
+  "author_association": "OWNER",
+  "body": "Thanks for the interest. Before assigning, please post a short plan here:\n\n- which part you take (1+2: documents and questions, or 3: the scorer);\n- for 1+2: which 4 to 6 documents, which formats, and how you build the binary files (script in `evals/fixtures/precision/`);\n- for 3: how you call `copilot/answer.py` and match numbers and sources;\n- the tests you will add, and when the draft PR opens.\n\nThe issue goes to the clearest, most concrete plan.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7752788115",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-16T05:09:11Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-16T05:09:11Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-16T17:53:23Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "Hi @GianlucaBave, I'd like to take **Parts 1 + 2** (the document set and labelled questions). Here is my plan:\n\n**Documents (`evals/fixtures/precision/`):**\n- Create 5 fictional company documents:\n  1. `price-list-2025.xlsx` (Excel: tiers, seat pricing, annual discount)\n  2. `price-list-2024.xlsx` (Excel: older pricing to create intentional date-based conflicts)\n  3. `master-services-agreement.pdf` (PDF: multi-page contract with payment terms and SLAs)\n  4. `product-sheet.docx` (Word: two similar products/plans for near-miss questions)\n  5. `terms.txt` (Plain text: support hours and cancellation terms)\n- Add a reproducible build script in `evals/fixtures/precision/` (e.g., `build_fixtures.py`) so all binary `.xlsx`, `.pdf`, and `.docx` files can be rebuilt from the repository.\n\n**Questions:**\n- Write 80–100 labelled JSON questions covering `lookup`, `calculation`, `not_in_docs`, `conflict`, `follow_up`, and `near_miss`, each with expected answer, exact source (`file`, `page`/`sheet`+`cell`), and `kind`.\n\n**Tests & Timeline:**\n- Add offline pytest checks verifying document/question counts, valid `kind` values, and that every expected source exists in the generated documents (`uv run --with pytest python -m pytest tests -q`).\n- I'll open a draft PR within 24 hours of assignment.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7780406367",
+  "user": {
+   "login": "Babin123456",
+   "type": "User"
+  },
+  "actor": {
+   "login": "Babin123456",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-16T17:53:25Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-16T17:53:25Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-16T23:11:55Z",
+  "author_association": "OWNER",
+  "body": "This one stays open: Babin123456 has #214 now, and it is one issue per person. Other plans are welcome here.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7788838688",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-20T05:15:24Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-21T04:19:13Z",
+  "author_association": "NONE",
+  "body": "Hi , I'm a SWoC contributor and I'd like to work on this issue. Could you please assign it to me? I'll start working on it now, and since SWoC contributions officially start on 1 Jan, I'll raise the PR right after that. If you'd prefer that I wait until 1 Jan before starting, just let me know. Thanks!",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7901424811",
+  "user": {
+   "login": "aaniya22",
+   "type": "User"
+  },
+  "actor": {
+   "login": "aaniya22",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-21T05:09:29Z",
+  "author_association": "OWNER",
+  "body": "One reply here for your three requests: it is one issue per person, and of the three this is the one that matters most (a wrong number in a call is worse than no answer). #217 is a file format, last in line, and #223 is a separate piece.\n\nBefore assigning, please post a short plan here that settles:\n\n- **Which part:** 1+2 (documents and labelled questions) or 3 (the scorer).\n- **For 1+2:** the 4 to 6 documents and their formats, which on-purpose traps each one holds (a calculation, an old vs new price list, two near products), the script in `evals/fixtures/precision/` that rebuilds the binary files, and how a person checks every label.\n- **For 3:** how you call the real answer path in `copilot/answer.py` (as `evals/faithfulness.py` does), and how you match numbers and sources without a grader model, including a number written as `22.500` or `22,500`.\n- The tests you add, and when the draft opens.\n\nOn timing: once assigned, a draft PR is due within 24 hours and an update at least every 2 days. If you can only start in January, post the plan when you are ready to start, and it can be assigned then if the issue is still free.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7902258159",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T08:56:19Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "Hi @GianlucaBave, I'd like to take **Part 3 (the end-to-end scorer)**.\n\nMy proposed approach:\n\n1. **Use the real answer path:** Load the precision fixture documents as call material and invoke `copilot/answer.py`, following the existing integration pattern in `evals/faithfulness.py`.\n2. **Answer evaluation:** Implement deterministic string and numeric matching against the expected answers, including normalized number formats such as `22.500` and `22,500`.\n3. **Numerical hallucination detection:** Extract numerical claims from generated answers and check them against document values and explicitly supported calculation results, rather than flagging every derived number as invented.\n4. **Source validation:** Check cited files and available page/sheet/cell references against the expected sources.\n5. **Per-kind reporting:** Report answer correctness, source correctness, invented numbers, `not_in_docs` handling, conflict handling and latency (time to first text and full answer).\n\nI'll also cover sequential follow-up questions, ensure the scorer uses no grader model, and preserve the existing `--provider` and `--model` options.\n\n**Tests:** Add offline pytest coverage for number normalization, calculation results, source matching, invented-number detection and per-kind aggregation. I'll also verify the scorer against the existing evaluation fixtures.\n\nI'll first inspect the existing answer and evaluation interfaces to keep the implementation consistent with the project. If assigned, I'll aim to open a draft PR within 24 hours and provide updates at least every two days.\n\nThanks!",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7944292576",
+  "user": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  },
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-22T08:56:20Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-22T08:56:20Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "assigned",
+  "created_at": "2026-12-22T11:09:52Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "assignee": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T11:09:53Z",
+  "author_association": "OWNER",
+  "body": "Assigned to you, priyanshi-100506: it is the only plan for part 3, it uses the real answer path, and #186 shows good work here. Parts 1+2 stay open for someone else.\n\nPart 3 comes before the documents exist, so settle these in the draft:\n\n1. **Fix the question format first.** Put the JSON schema in the PR (`question`, `expected`, `numbers`, `source` with `file` and optional `page` / `sheet` / `cell`, `kind`, `follows` for a follow-up). Parts 1+2 will write to it, so post it here in a comment as soon as the draft opens. Test with a small stub set of 2 or 3 short documents and about 10 questions, one per kind, in `tests/` or a clearly marked stub folder.\n2. **Follow-ups the way the app does them.** Ask through `copilot.answer()` and `copilot.remember()` as `ask()` in `evals/faithfulness.py` does, and reset the copilot between unrelated questions, so a `follow_up` gets only the turns it depends on.\n3. **Invented numbers.** A number counts as supported only if it is in a loaded document or in the question's `numbers` list (the labelled result of a calculation). Normalise `22.500`, `22,500`, `22 500`, `€22.5k` carefully: `1,200` in an Italian or German answer can mean 1.2. Add tests with Italian and German formatted answers.\n4. **Conflicts and \"not in the documents\".** For `conflict`, check that both values are named and the newer one is marked as current. For `not_in_docs`, reuse the phrase and pattern check from `evals/faithfulness.py`, extended to Italian and German phrases.\n\nA good result: one command prints a per-kind table (right answer, right source, invented numbers, not-in-docs, conflicts, time to first text and to full answer) for any `--provider` / `--model`, and the yardstick does not change when the real documents land.\n\nA draft PR is due within 24 hours, with an update at least every 2 days, or the issue opens again.\n\nIf you like where Murmury is going, a ⭐ on the repo helps more contributors and users find it. Open source grows when people can see it.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7948417552",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T14:50:31Z",
+  "author_association": "NONE",
+  "body": "Hi @GianlucaBave, I'd like to take **parts 1+2** (documents and labelled questions), writing to the schema priyanshi-100506 posts for part 3.\n\n**Documents** in `evals/fixtures/precision/`, for a made-up company, Halden Systems. Every figure is invented and consistent across files, except where a conflict is the point.\n\n| File | Format | Traps |\n|---|---|---|\n| `price-list-2026.xlsx` | Excel | per-seat prices for 3 plans, volume tiers (1–49 / 50–199 / 200+), \"2 months free when paid yearly\": seats × price × months, tier boundaries |\n| `price-list-2025.xlsx` | Excel | the older list, with its own effective date and different prices, for **conflict** questions |\n| `master-services-agreement.pdf` | PDF, 3 pages | payment terms, late fee, SLA with service-credit tiers, notice period, liability cap: page-level sources and percentage calculations |\n| `product-sheet.docx` | Word | two near products (Relay and Relay Plus) with close but different specs and prices, for **near_miss** |\n| `terms.txt` | text | support hours, refund window, data retention; also the base for **not_in_docs** |\n\n**Rebuilding:** a `build.py` in the same folder writes the binaries with the standard library plus `openpyxl` (already a dependency): Word through `zipfile`, the PDF as a small hand-written file. It always rebuilds to the same content, and a test checks that.\n\n**Questions:** about 90, in JSON. Roughly 18 lookup, 18 calculation, 12 not_in_docs, 12 conflict, 15 follow_up (with `follows`), 12 near_miss. About 10 are asked in Italian or German, so the scorer meets 22.500 and 22,500. Calculation questions carry the labelled result in `numbers`, e.g. 50 seats × €45 × 10 months = €22,500.\n\n**Checking labels:** I check every label by hand. A `review.py` prints each question next to the text of its cited page, sheet or cell, so each check is quick and nothing is labelled from memory.\n\n**Tests** (offline, no model or network, `uv run --with pytest python -m pytest tests -q`):\n- counts, and every kind present in its range\n- every source file, PDF page, sheet and cell exists, read through `copilot.material`\n- every `follows` points to an earlier question\n- every conflict question cites both price lists\n- each calculation's `numbers` recompute from its cited cells\n- the build reproduces the committed content\n\n**Draft PR** within 24 hours of assignment, with an update at least every 2 days.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7955453303",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-22T14:50:33Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-22T14:50:33Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "assigned",
+  "created_at": "2026-12-22T17:13:11Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "assignee": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T17:13:12Z",
+  "author_association": "OWNER",
+  "body": "Assigned to you for parts 1+2, SoumyadeepRoyKarmakar: it is the only plan for them, and the traps, the review script and the recompute test are what this set needs. priyanshi-100506 has part 3.\n\nBefore you write the questions:\n\n1. **Wait for the schema.** priyanshi-100506 posts the question format here when the part 3 draft opens. Write the documents and `build.py` first, then the questions to that format. If it is not posted when your documents are ready, ask here instead of making up your own.\n2. **Write values, not formulas, in the Excel files.** `copilot/material.py` opens workbooks with `data_only=True`, so it reads the value Excel last computed. openpyxl saves formulas without that value, so a cell holding `=B4*C4` reads as empty. Write the numbers themselves, and check them through `copilot.material`, as your plan says.\n3. **Sources as the app shows them.** Spreadsheets come out as `[sheet Name]` with cells like `B4=45`, and PDFs as `[page N]`. Label sources in that shape (sheet and cell, PDF page), so the scorer can compare them with what a card cites. Make sure the hand-written PDF gives clean text through `pypdf` on every page.\n4. **Italian and German.** Make about 10 questions in Italian or German, as planned, and put at least two figures in the documents where `1.200` and `1,200` would be read differently. That is where a wrong number does most harm.\n\nA good result: someone loads the five files into a call, asks \"what does Relay Plus cost for 50 seats, paid yearly?\", and every expected answer, number and source can be checked against the files in seconds.\n\nA draft PR is due within 24 hours, with an update at least every 2 days, or the issue opens again.\n\nIf you like where Murmury is going, a ⭐ on the repo helps more contributors and users find it. Open source grows when people can see it.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7960297430",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-22T17:17:03Z",
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-22T17:19:10Z",
+  "author_association": "CONTRIBUTOR",
+  "body": "Part 3 is ready as a draft PR: https://github.com/GianlucaBave/murmury/compare/main...priyanshi-100506:feat/issue-224-precision-clean\n\nIt includes the question schema and validation, evaluation orchestration, deterministic scoring, per-category reporting, and CLI. The focused test suite passes (109 tests).\n\nI've included a temporary 10-question fixture for independent testing. SoumyadeepRoyKarmakar can use `evals/precision_schema.py` and the existing `questions.json` as the reference format when preparing the final dataset.\n\nI'll handle integration and compatibility checks once Parts 1+2 are ready.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-7960502859",
+  "user": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  },
+  "actor": {
+   "login": "priyanshi-100506",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-22T17:28:29Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-23T05:03:50Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-25T03:52:06Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-25T04:02:05Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-25T11:13:48Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "unassigned",
+  "created_at": "2026-12-27T05:10:01Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "assignee": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-27T05:10:03Z",
+  "author_association": "OWNER",
+  "body": "Parts 1+2 (documents and labelled questions) are open again: #233 has had no update for over 2 days. Part 3 stays with priyanshi-100506. #233 is close to done, so anyone picking this up should start from it rather than from scratch.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-8112558959",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-28T23:15:05Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-28T23:15:08Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-29T02:53:16Z",
+  "author_association": "NONE",
+  "body": "Hi @GianlucaBave, sorry for missing the 2-day update. That one's on me. Could I have parts 1+2 back?\n\nThe set in #233 is final: 90 questions, 30 of them in Italian or German, every label checked against its cited source, and 150 offline tests passing. Now that #232 is merged, I'll rebase #233 onto main and check the set against the merged scorer and `validate_questions`, then mark it ready for review on 1 Jan. Once the number-reading fix is in, I'll post the two-model table on #232. Until it's merged I'll post an update on #233 at least every 2 days.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-8172263685",
+  "user": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  },
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "mentioned",
+  "created_at": "2026-12-29T02:53:18Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "subscribed",
+  "created_at": "2026-12-29T02:53:18Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "cross-referenced",
+  "created_at": "2026-12-29T05:12:37Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "assigned",
+  "created_at": "2026-12-29T05:13:35Z",
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "assignee": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "commented",
+  "created_at": "2026-12-29T05:13:36Z",
+  "author_association": "OWNER",
+  "body": "Parts 1+2 are yours again, SoumyadeepRoyKarmakar. Nobody else has asked for them, and #233 is the work this issue needs. Part 3 stays with priyanshi-100506.\n\nThe set does not need to wait for 1 January to be reviewed. Rebase #233 on main now, run it against the merged scorer and `validate_questions`, and mark it ready as soon as that passes. If you are in Social Winter of Code, the PR is already open and nothing changes for that: the merge comes from 1 January, so it counts.\n\nA good result: `evals/precision.py` runs the 90 questions end to end on main, and every Italian and German figure such as `22.500` is scored the same way as `22,500` in English.\n\nThe first push on #233 is due within 24 hours, then an update at least every 2 days. If it slips again, parts 1+2 open again.",
+  "html_url": "https://github.com/GianlucaBave/murmury/issues/224#issuecomment-8175164492",
+  "user": {
+   "login": "GianlucaBave",
+   "type": "User"
+  },
+  "actor": {
+   "login": "GianlucaBave",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-29T14:29:15Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-29T14:29:15Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-29T14:29:15Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ },
+ {
+  "event": "referenced",
+  "created_at": "2026-12-29T14:29:15Z",
+  "actor": {
+   "login": "SoumyadeepRoyKarmakar",
+   "type": "User"
+  }
+ }
+]
