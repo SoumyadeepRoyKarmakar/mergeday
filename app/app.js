@@ -1,9 +1,10 @@
 import { collect } from "../src/collect.js";
 import { GitHub, GitHubError, storageCache } from "../src/github.js";
-import { STATUS, STATUS_LABEL } from "../src/model.js";
+import { STATUS, STATUS_LABEL, nextDeadline, summarize } from "../src/model.js";
 import { toICS, toMarkdown } from "../src/export.js";
 import { DAY, dayEnd, dayStart, isoDay, parts, shortDate, shortDateTime, span } from "../src/time.js";
 import { sampleReport } from "./sample.js";
+import { ignoreRepository } from "../src/settings.js";
 
 const $ = (id) => document.getElementById(id);
 const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -335,6 +336,7 @@ function rowHTML(item) {
         <div class="row-links">
           <a class="quiet" href="${esc(item.url)}" target="_blank" rel="noopener">Open on GitHub</a>
           ${item.due && item.status !== "done" ? `<button class="quiet" type="button" data-ics="${esc(item.id)}">Add to calendar</button>` : ""}
+          <button class="quiet" type="button" data-ignore-repo="${esc(item.repo)}">Leave this repo out</button>
         </div>
       </div></div></div>
     </li>`;
@@ -460,10 +462,35 @@ document.addEventListener("click", (event) => {
     const item = report.items.find((i) => i.id === t.dataset.ics);
     download(`${item.id.replace(/[^\w]+/g, "-")}.ics`, toICS({ ...report, items: [item] }), "text/calendar");
     toast("Calendar event downloaded. Open it to add the reminder.");
+  } else if (t.dataset.ignoreRepo && report) {
+    const repo = t.dataset.ignoreRepo;
+    if (!settings.sample) {
+      settings.ignore = ignoreRepository(settings.ignore, repo);
+      saveSettings();
+      toast(`${repo} added to repositories to skip.`);
+    }
+    const rows = [...document.querySelectorAll(".row")].filter((row) => report.items.find((item) => item.id === row.dataset.id)?.repo.toLowerCase() === repo.toLowerCase());
+    if (motion()) {
+      rows.forEach((row) => {
+        row.classList.add("leaving");
+        row.addEventListener("transitionend", (event) => {
+          if (event.propertyName === "opacity") removeIgnoredRows(repo);
+        }, { once: true });
+      });
+      setTimeout(() => removeIgnoredRows(repo), 240);
+    } else removeIgnoredRows(repo);
   } else if (t.hasAttribute("data-open-settings")) {
     openSettings();
   }
 });
+
+function removeIgnoredRows(repo) {
+  if (!report) return;
+  report.items = report.items.filter((item) => item.repo.toLowerCase() !== repo.toLowerCase());
+  report.summary = summarize(report.items, report.window);
+  report.next = nextDeadline(report.items, report.now);
+  render(report);
+}
 
 $("startForm").addEventListener("submit", (event) => {
   event.preventDefault();
