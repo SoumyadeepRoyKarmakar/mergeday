@@ -2,15 +2,17 @@ import { collect } from "../src/collect.js";
 import { GitHub, GitHubError, storageCache } from "../src/github.js";
 import { nextDeadline, sortItems, summarize } from "../src/model.js";
 import { mergedMarkdown, toICS, toMarkdown } from "../src/export.js";
-import { ignoreRepository, migrateStorage } from "../src/settings.js";
-import { DAY, HOUR, dayEnd, dayStart, isoDay, shortDateTime, span } from "../src/time.js";
+import { ignoreRepository, inQuietHours, isUser, migrateStorage, normalizeSettings, reminderStage } from "../src/settings.js";
+import { DAY, dayEnd, dayStart, shortDateTime, span } from "../src/time.js";
 import { LIVE, brief, changesSince, draftComment, draftKinds, isSnoozed, morningIn, reviveReport, shortRef, snapshot, statusNow } from "../src/desk.js";
 import { sampleBaseline, sampleReport } from "./sample.js";
-import { $, EASE, ago, assignLines, bullet, copy, download, esc, motion, toast } from "./ui.js";
-import { drawLines, linesSkeleton, updateCountdown } from "./lines.js";
-import { changesHTML, groupsOf, listHTML, listSkeleton, mergedHTML, panelHTML, warningsHTML } from "./views.js";
+import { $, EASE, ago, assignLines, bullet, copy, download, esc, motion, toast, usePictures } from "./ui.js";
+import { drawStars, resizeLanding, showLanding } from "./landing.js";
+import { initSettings, openSettings } from "./settings.js";
+import { paintSky } from "./sky.js";
+import { drawWeek, updateCountdown, weekSkeleton } from "./week.js";
+import { changesHTML, groupsOf, listHTML, listSkeleton, mergedHTML, panelHTML, projectsHTML, warningsHTML } from "./views.js";
 
-const USER_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const KEY = { settings: "mergeday:settings", token: "mergeday:token", report: "mergeday:report", marks: "mergeday:marks", seen: "mergeday:seen", told: "mergeday:told" };
 const REFRESH_EVERY = 10 * 60_000;
 const wide = matchMedia("(min-width: 940px)");
@@ -25,10 +27,10 @@ function write(key, value) {
 }
 
 function loadSettings() {
-  const s = { user: "", window: { on: false, label: "", from: "", to: "" }, ignore: [], theme: null, notify: false, ...read(KEY.settings, {}) };
+  const s = normalizeSettings(read(KEY.settings, {}));
   const q = new URLSearchParams(location.search);
-  if (q.get("u") && USER_RE.test(q.get("u"))) s.user = q.get("u");
-  if (q.get("from") && q.get("to")) s.window = { on: true, label: q.get("label") || "", from: q.get("from"), to: q.get("to") };
+  if (isUser(q.get("u"))) s.user = q.get("u");
+  if (q.get("from") && q.get("to")) s.window = normalizeSettings({ window: { on: true, label: q.get("label") || "", from: q.get("from"), to: q.get("to"), goal: q.get("goal") } }).window;
   s.sample = q.get("sample") === "1";
   return s;
 }
@@ -48,7 +50,7 @@ function activeWindow() {
   const start = dayStart(w.from);
   const end = dayEnd(w.to);
   if (!start || !end || end < start) return null;
-  return { start, end, label: w.label.trim() || "your event" };
+  return { start, end, label: w.label.trim() || "your event", goal: w.goal };
 }
 
 migrateStorage(localStorage);
@@ -86,14 +88,17 @@ function mark(id, change) {
 function applyTheme() {
   const dark = settings.theme ? settings.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.documentElement.classList.toggle("calm", settings.calm);
+  paintSky(settings.sky, dark ? "dark" : "light");
   $("themeButton").setAttribute("aria-label", dark ? "Switch to light" : "Switch to dark");
 }
 
 function show(section) {
   for (const id of ["start", "today", "merged", "failure"]) $(id).hidden = id !== section;
+  document.body.dataset.at = section;
   const inside = section === "today" || section === "merged";
-  $("tabs").hidden = $("jumpButton").hidden = !inside;
-  $("refreshButton").hidden = $("whoButton").hidden = section === "start";
+  $("tabs").hidden = $("projects").hidden = !inside;
+  $("refreshButton").hidden = $("who").hidden = section === "start";
   $("foot").hidden = !inside || !report;
   for (const b of $("tabs").children) b.toggleAttribute("aria-current", b.dataset.view === section);
   for (const b of $("tabs").querySelectorAll("[aria-current]")) b.setAttribute("aria-current", "page");
@@ -103,6 +108,7 @@ function go(to) {
   view = to;
   closePanel();
   show(view);
+  if (report) { renderSide(Date.now()); if (filter) render(); }
   if (view === "today") draw();
   scrollTo(0, 0);
 }
@@ -117,8 +123,7 @@ function setWho(login, avatar) {
   $("whoName").textContent = `@${login}`;
   const img = $("avatar");
   img.hidden = !avatar;
-  if (avatar) img.src = `${avatar}${avatar.includes("?") ? "&" : "?"}s=52`;
-  $("whoButton").classList.toggle("bare", !avatar);
+  if (avatar) img.src = `${avatar}${avatar.includes("?") ? "&" : "?"}s=64`;
 }
 
 /* ---------- Loading ---------- */
@@ -127,8 +132,9 @@ function skeleton() {
   $("brief").innerHTML = `<h1 class="shimmer-text">Reading your threads</h1><p id="loadingText">${settings.sample ? "Building the sample." : `Finding open work for @${esc(settings.user)}.`}</p>`;
   $("changes").hidden = true;
   $("warnings").innerHTML = "";
-  $("lines").hidden = false;
-  $("lines").innerHTML = linesSkeleton();
+  $("week").innerHTML = weekSkeleton();
+  $("projects").innerHTML = "";
+  $("todayCount").textContent = "";
   $("list").innerHTML = listSkeleton();
   $("panel").innerHTML = "";
 }
@@ -141,6 +147,7 @@ function open() {
   mapDrawn = false;
   previous = new Map();
   drafts.clear();
+  usePictures(!settings.sample);
   marks = settings.sample ? {} : read(KEY.marks, {});
   seen = null;
   if (settings.sample) seen = sampleBaseline(new Date());
@@ -165,7 +172,7 @@ async function load() {
   if (loading) return;
   loading = true;
   $("refreshButton").classList.add("spinning");
-  $("lines").classList.add("reading");
+  $("week").classList.add("reading");
   if (!report) {
     view = "today";
     document.title = "Mergeday";
@@ -223,7 +230,7 @@ async function load() {
     loading = false;
     progress(null);
     $("refreshButton").classList.remove("spinning");
-    $("lines").classList.remove("reading");
+    $("week").classList.remove("reading");
     scheduleRefresh();
     if (asked !== epoch && (settings.sample || settings.user)) load();
   }
@@ -284,13 +291,29 @@ function render() {
   if (!ids.includes(selected)) { selected = ids[0] || null; composing = null; }
   renderList(groups);
   renderPanel();
+  renderSide(now);
   draw();
-  $("merged").innerHTML = mergedHTML(report);
+  $("merged").innerHTML = mergedHTML(report, filter);
   // Positions are set here, not in markup, so the page's strict style policy holds.
   for (const el of $("merged").querySelectorAll("[data-x]")) el.style.left = `${el.dataset.x}%`;
   for (const el of $("merged").querySelectorAll("[data-w]")) el.style.width = `${el.dataset.w}%`;
   renderFoot();
   renderTitle();
+}
+
+/** Projects in the side menu, and how many threads are waiting for you. */
+function renderSide(now) {
+  const repos = new Map();
+  const counted = view === "merged" ? (i) => i.state === "merged" : (i) => LIVE.includes(i.status);
+  for (const i of report.items) if (counted(i)) repos.set(i.repo, (repos.get(i.repo) || 0) + 1);
+  // The chosen project stays in the menu even where this view has nothing for it.
+  if (filter && !repos.has(filter)) repos.set(filter, 0);
+  const box = $("projects");
+  const focused = box.contains(document.activeElement) && document.activeElement.dataset.filter;
+  box.innerHTML = projectsHTML(new Map([...repos].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))), filter);
+  if (focused) (box.querySelector(`[data-filter="${CSS.escape(focused)}"]`) || box.querySelector("button"))?.focus({ preventScroll: true });
+  const mine = awake().filter((i) => ["overdue", "soon", "todo"].includes(statusNow(i, now))).length;
+  $("todayCount").textContent = mine || "";
 }
 
 function renderBrief(now) {
@@ -332,13 +355,14 @@ function renderPanel(force = false) {
   panel.dataset.id = item.id;
   const live = LIVE.includes(item.status);
   if (!live) composing = null;
-  panel.innerHTML = panelHTML(item, marks[item.id], { composing, draft: composing ? draftText(item) : "", snoozed: isSnoozed(item, marks[item.id], Date.now()) });
+  const order = visibleRows().map((el) => el.dataset.select);
+  panel.innerHTML = panelHTML(item, marks[item.id], { composing, draft: composing ? draftText(item) : "", snoozed: isSnoozed(item, marks[item.id], Date.now()), morning: settings.morning, at: order.indexOf(item.id), of: order.length });
 }
 
 function draw() {
   if (!report || view !== "today") return;
   const items = filter ? awake().filter((i) => i.repo === filter) : awake();
-  drawLines($("lines"), items, { selected: wide.matches || document.body.classList.contains("sheet") ? selected : null, animate: !mapDrawn && motion() });
+  drawWeek($("week"), items, { selected: wide.matches || document.body.classList.contains("sheet") ? selected : null, animate: !mapDrawn && motion(), reach: settings.map });
   mapDrawn = true;
 }
 
@@ -363,7 +387,8 @@ function renderTitle() {
 
 function select(id, { sheet = true, scroll = false } = {}) {
   if (!itemOf(id)) return;
-  if (id !== selected) composing = null;
+  const swap = id !== selected;
+  if (swap) composing = null;
   selected = id;
   for (const el of $("list").querySelectorAll(".row")) el.toggleAttribute("aria-current", el.dataset.select === id);
   for (const el of $("list").querySelectorAll(".row[aria-current]")) {
@@ -372,6 +397,7 @@ function select(id, { sheet = true, scroll = false } = {}) {
   }
   renderPanel(true);
   $("panel").scrollTop = 0;
+  if (swap && motion()) $("panel").firstElementChild?.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: EASE });
   if (!wide.matches && sheet) openPanel();
   draw();
 }
@@ -389,7 +415,7 @@ function closePanel() {
   $("panel").removeAttribute("role");
   $("list").querySelector(".row[aria-current]")?.focus({ preventScroll: true });
 }
-const outsidePanel = () => [document.querySelector(".bar"), $("foot"), $("list"), ...[...$("today").children].filter((el) => !el.matches(".desk"))];
+const outsidePanel = () => [$("side"), $("foot"), $("list"), ...[...$("today").children].filter((el) => !el.matches(".desk"))];
 wide.addEventListener("change", () => { closePanel(); draw(); });
 
 /** Open an item from anywhere, even if its group is folded or filtered out. */
@@ -441,7 +467,7 @@ async function post() {
 function snooze(id, days) {
   const item = itemOf(id);
   if (!item || !["todo", "waiting"].includes(item.status)) return toast("This one is due, so it stays in view.");
-  const until = morningIn(days, Date.now());
+  const until = morningIn(days, Date.now(), settings.morning);
   mark(id, { until: until.toISOString(), since: new Date().toISOString() });
   selected = null;
   closePanel();
@@ -489,10 +515,11 @@ function tick() {
   if (count) {
     const left = +count.dataset.due - now;
     updateCountdown(count, left, motion() && document.visibilityState === "visible");
-    count.dataset.tone = left <= 0 ? "overdue" : left <= DAY ? "soon" : "";
+    count.parentElement.dataset.tone = left <= 0 ? "overdue" : left <= DAY ? "soon" : "later";
   }
   if (new Date(now).getMinutes() === minute) return;
   minute = new Date(now).getMinutes();
+  paintSky(settings.sky, document.documentElement.dataset.theme, new Date(now));
   // A deadline or a snooze may have passed since the last minute.
   const woke = [...$("list").querySelectorAll(".g-snoozed .row")].some((el) => !isSnoozed(itemOf(el.dataset.select), marks[el.dataset.select], now));
   if (woke || report.items.some((i) => statusNow(i, now) !== i.status)) render();
@@ -508,23 +535,28 @@ function tick() {
   remind(now);
 }
 
-/** One notification as a deadline gets a day away, and one at three hours. */
+function notify(title, options) {
+  const all = { icon: "app/icon.svg", ...options };
+  try { new Notification(title, all); } catch {
+    navigator.serviceWorker?.ready.then((r) => r.showNotification(title, all)).catch(() => {});
+  }
+}
+
+/** One notification for each lead time chosen in settings. In quiet hours they wait. */
 async function remind(now) {
   if (!settings.notify || settings.sample || !("Notification" in window) || Notification.permission !== "granted") return;
+  if (inQuietHours(new Date(now), settings.quiet)) return;
   const told = read(KEY.told, {});
   let changed = false;
   for (const item of report.items) {
     if (!item.due || !LIVE.includes(item.status)) continue;
     const left = item.due - now;
-    const stage = left <= 0 ? null : left <= 3 * HOUR ? 3 : left <= DAY ? 24 : null;
+    const stage = reminderStage(left, settings.leads);
     const key = `${item.id} ${+item.due}`;
     if (!stage || (told[key] && told[key] <= stage)) continue;
     told[key] = stage;
     changed = true;
-    const options = { body: `${item.dueWhat} within ${span(left)}.`, tag: key, icon: "app/icon.svg" };
-    try { new Notification(shortRef(item), options); } catch {
-      navigator.serviceWorker?.ready.then((r) => r.showNotification(shortRef(item), options)).catch(() => {});
-    }
+    notify(shortRef(item), { body: `${item.dueWhat} within ${span(left)}.`, tag: key });
   }
   if (changed) write(KEY.told, Object.fromEntries(Object.entries(told).filter(([k]) => Number(k.split(" ").at(-1)) > now)));
 }
@@ -550,7 +582,8 @@ function commands() {
     { name: "Copy merged work as Markdown", run: () => copy(mergedMarkdown(report.items), "Merged work copied as Markdown.") },
     { name: "Download every deadline as a calendar", run: () => calendar(report.items, "mergeday-deadlines.ics") },
     { name: "Switch light or dark", run: toggleTheme },
-    { name: "Settings", key: ",", run: openSettings },
+    { name: "Settings", key: ",", run: () => openSettings() },
+    { name: "Keyboard shortcuts", run: () => openSettings("keys") },
   ].filter(Boolean);
 }
 
@@ -605,10 +638,9 @@ document.addEventListener("click", (event) => {
   const t = event.target.closest("[data-select], button, a");
   if (!t || !t.dataset) return;
   const d = t.dataset;
-  if (t.closest("#startLines")) return;
   if (d.select) select(d.select);
   else if (d.view) go(d.view);
-  else if (d.filter) { filter = filter === d.filter ? null : d.filter; closedGroups.add("covered"); render(); }
+  else if (d.filter) { filter = d.filter === "*" || filter === d.filter ? null : d.filter; closedGroups.add("covered"); closePanel(); render(); if (scrollY > 200) scrollTo(0, 0); }
   else if (d.group) { closedGroups.has(d.group) ? closedGroups.delete(d.group) : closedGroups.add(d.group); renderList(); }
   else if (d.compose !== undefined) { if (composing) { composing = null; renderPanel(true); $("panel").querySelector("[data-compose]").focus(); } else compose(); }
   else if (d.kind) compose(d.kind);
@@ -620,9 +652,12 @@ document.addEventListener("click", (event) => {
   else if (d.seen !== undefined) { markSeen(); $("changes").hidden = true; }
   else if (d.ics) calendar([itemOf(d.ics)], `${d.ics.replace(/[^\w]+/g, "-")}.ics`);
   else if (d.ignoreRepo) leaveOut(d.ignoreRepo);
-  else if (d.copyMerged !== undefined) copy(mergedMarkdown(report.items), "Merged work copied as Markdown.");
+  else if (d.copyMerged !== undefined) copy(mergedMarkdown(filter ? report.items.filter((i) => i.repo === filter) : report.items), "Merged work copied as Markdown.");
+  else if (d.copyUrl) copy(d.copyUrl, "Link copied.");
+  else if (d.step) { step(Number(d.step)); $("panel").querySelector(`[data-step="${d.step}"]:not(:disabled), [data-step]:not(:disabled)`)?.focus({ preventScroll: true }); }
   else if (d.leaveSample !== undefined) leaveSample();
-  else if (d.openSettings !== undefined) openSettings();
+  else if (d.openSample !== undefined) { settings.sample = true; open(); scrollTo(0, 0); }
+  else if (d.openSettings !== undefined) openSettings("account");
 });
 
 document.addEventListener("input", (event) => {
@@ -642,7 +677,7 @@ document.addEventListener("keydown", (e) => {
   const today = view === "today";
   const item = today ? itemOf(selected) : null;
   const act = {
-    "/": openPalette, 1: () => go("today"), 2: () => go("merged"), r: load, ",": openSettings,
+    "/": openPalette, 1: () => go("today"), 2: () => go("merged"), r: load, ",": () => openSettings(),
     j: () => today && step(1), k: () => today && step(-1),
     o: () => item && window.open(item.url, "_blank", "noopener"),
     u: () => item && compose(), z: () => item && snooze(item.id, 1),
@@ -650,19 +685,22 @@ document.addEventListener("keydown", (e) => {
   if (act) { e.preventDefault(); act(); }
 });
 
-$("startForm").addEventListener("submit", (event) => {
+for (const form of document.querySelectorAll(".user-form")) form.addEventListener("submit", (event) => {
   event.preventDefault();
-  const user = $("userInput").value.trim().replace(/^@/, "");
-  if (!USER_RE.test(user)) {
-    $("startError").textContent = user ? "GitHub usernames use letters, numbers and single hyphens." : "Enter your GitHub username.";
-    $("userInput").focus();
+  const input = form.querySelector("input");
+  const error = form.querySelector(".field-error");
+  const user = input.value.trim().replace(/^@/, "");
+  if (!isUser(user)) {
+    error.textContent = user ? "GitHub usernames use letters, numbers and single hyphens." : "Enter your GitHub username.";
+    input.focus();
     return;
   }
-  $("startError").textContent = "";
+  error.textContent = "";
   settings.user = user;
   settings.sample = false;
   saveSettings();
   open();
+  scrollTo(0, 0);
 });
 
 function leaveSample() {
@@ -671,90 +709,61 @@ function leaveSample() {
   applyTheme();
   if (settings.user) open(); else { epoch++; report = null; start(); }
 }
-$("sampleButton").addEventListener("click", () => { settings.sample = true; open(); scrollTo(0, 0); });
 $("refreshButton").addEventListener("click", load);
 $("retryButton").addEventListener("click", load);
 $("themeButton").addEventListener("click", toggleTheme);
-$("avatar").addEventListener("error", () => { $("avatar").hidden = true; $("whoButton").classList.add("bare"); });
+$("avatar").addEventListener("error", () => { $("avatar").hidden = true; });
 
-/* ---------- Settings dialog ---------- */
+/* ---------- Settings ---------- */
 
-function openSettings() {
-  closePanel();
-  $("setUser").value = settings.user;
-  $("setToken").value = getToken();
-  $("setRemember").checked = !!localStorage.getItem(KEY.token);
-  $("setNotify").checked = settings.notify && "Notification" in window && Notification.permission === "granted";
-  $("setNotify").disabled = !("Notification" in window);
-  $("setWindowOn").checked = !!settings.window.on;
-  $("setLabel").value = settings.window.label || "";
-  $("setFrom").value = settings.window.from || "";
-  $("setTo").value = settings.window.to || "";
-  $("setIgnore").value = settings.ignore.join("\n");
-  $("windowFields").hidden = !settings.window.on;
-  $("settings").returnValue = "";
-  $("settings").showModal();
-}
-$("whoButton").addEventListener("click", openSettings);
-$("failureSettings").addEventListener("click", openSettings);
-$("setNotify").addEventListener("change", async () => {
-  if (!$("setNotify").checked || Notification.permission === "granted") return;
-  if (await Notification.requestPermission() !== "granted") {
-    $("setNotify").checked = false;
-    toast("Notifications are blocked for this site in your browser.");
-  }
+initSettings({
+  get settings() { return settings; },
+  get report() { return report; },
+  token: getToken,
+  setToken,
+  remembered: () => !!localStorage.getItem(KEY.token),
+  marks: () => read(KEY.marks, {}),
+  save: saveSettings,
+  beforeOpen: closePanel,
+  look() { applyTheme(); draw(); },
+  redraw() { if (report) renderPanel(true); },
+  reload() { history.replaceState(null, "", location.pathname); open(); },
+  notify,
+  calendar: () => calendar(report.items, "mergeday-deadlines.ics"),
+  markdown: () => copy(toMarkdown(report), "Status copied as Markdown."),
+  restore(data) {
+    settings = { ...data.settings, user: data.settings.user || settings.user, sample: settings.sample && !data.settings.user };
+    saveSettings();
+    const all = { ...read(KEY.marks, {}), ...data.marks };
+    write(KEY.marks, all);
+    if (!settings.sample) { marks = all; if (report) render(); }
+  },
+  clear() {
+    for (const store of [localStorage, sessionStorage]) for (const key of Object.keys(store)) if (key.startsWith("mergeday:")) store.removeItem(key);
+    history.replaceState(null, "", location.pathname);
+    clearTimeout(refreshTimer);
+    epoch++;
+    report = null;
+    settings = loadSettings();
+    marks = {};
+    applyTheme();
+    start();
+    scrollTo(0, 0);
+    toast("Everything Mergeday kept in this browser is gone.");
+  },
 });
-$("setWindowOn").addEventListener("change", () => {
-  $("windowFields").hidden = !$("setWindowOn").checked;
-  if ($("setWindowOn").checked && !$("setFrom").value) {
-    $("setFrom").value = isoDay(new Date());
-    $("setTo").value = isoDay(new Date(Date.now() + 89 * DAY));
-  }
-});
-
-$("settings").addEventListener("close", () => {
-  if ($("settings").returnValue !== "save") return;
-  const user = $("setUser").value.trim().replace(/^@/, "");
-  if (!USER_RE.test(user)) { toast("That username isn't valid, so nothing was saved."); return; }
-  const from = $("setFrom").value;
-  const to = $("setTo").value;
-  const on = $("setWindowOn").checked;
-  if (on && (!from || !to || to < from)) { toast("Pick a start date and an end date after it. Nothing was saved."); return; }
-  settings = {
-    ...settings, user, sample: false, notify: $("setNotify").checked,
-    window: { on, label: $("setLabel").value.trim(), from, to },
-    ignore: $("setIgnore").value.split(/\s+/).filter((s) => /^[\w.-]+\/[\w.-]+$/.test(s)),
-  };
-  setToken($("setToken").value.trim(), $("setRemember").checked);
-  saveSettings();
-  history.replaceState(null, "", location.pathname);
-  open();
-});
-
-$("exportIcs").addEventListener("click", () => (report ? calendar(report.items, "mergeday-deadlines.ics") : toast("Load your work first.")));
-$("copyMarkdown").addEventListener("click", () => (report ? copy(toMarkdown(report), "Status copied as Markdown.") : toast("Load your work first.")));
-$("copyLink").addEventListener("click", () => {
-  const q = new URLSearchParams();
-  const user = $("setUser").value.trim();
-  if (USER_RE.test(user)) q.set("u", user);
-  if ($("setWindowOn").checked && $("setFrom").value && $("setTo").value) {
-    q.set("from", $("setFrom").value);
-    q.set("to", $("setTo").value);
-    if ($("setLabel").value.trim()) q.set("label", $("setLabel").value.trim());
-  }
-  copy(`${location.origin}${location.pathname}?${q}`, "Setup link copied. It doesn't include your token.");
-});
+$("whoButton").addEventListener("click", () => openSettings());
+$("failureSettings").addEventListener("click", () => openSettings("account"));
 
 /* ---------- Start ---------- */
 
-let startItems = null;
 async function start() {
   show("start");
   document.title = "Mergeday";
   const { items } = await sampleReport(new Date());
-  startItems = items;
+  usePictures(false);
   assignLines(items.map((i) => i.repo));
-  drawLines($("startLines"), items, { animate: motion() });
+  showLanding(items);
 }
 
 let width = 0;
@@ -762,10 +771,11 @@ new ResizeObserver(() => {
   const w = document.documentElement.clientWidth;
   if (w === width) return;
   width = w;
-  if (!$("start").hidden && startItems) drawLines($("startLines"), startItems);
+  if (!$("start").hidden) resizeLanding();
   else if (report && !$("today").hidden) draw();
 }).observe(document.documentElement);
 
+drawStars($("skyStars"), 26);
 applyTheme();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!settings.theme) applyTheme(); });
 document.addEventListener("visibilitychange", () => {

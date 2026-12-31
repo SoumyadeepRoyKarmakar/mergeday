@@ -45,11 +45,12 @@ export function isSnoozed(item, mark, now) {
   return !(item.reply && mark.since && item.reply.at > mark.since);
 }
 
-/** Nine in the morning, some days from now. */
-export function morningIn(days, now) {
+/** The start of the day, some days from now. */
+export function morningIn(days, now, at = "09:00") {
   const d = new Date(now);
   d.setDate(d.getDate() + days);
-  d.setHours(9, 0, 0, 0);
+  const [h, m] = at.split(":").map(Number);
+  d.setHours(h, m, 0, 0);
   return d;
 }
 

@@ -1,12 +1,12 @@
 # Mergeday
 
-**Get it merged before someone else gets the issue.**
+**Your pull requests have deadlines. See them coming.**
 
 Open-source projects set deadlines in comments. A bot says *"You will have 6 days to complete it."* A maintainer writes *"a draft PR is due within 24 hours, with an update at least every 2 days, or the issue opens again."* Miss one and the issue goes to someone else, often without a warning.
 
-Mergeday reads the comments on everything you're working on and draws it as a line map: each project is a coloured line, every pull request runs towards its deadline, and merges join `main`. Each deadline comes with the exact sentence it came from and a link to the comment. No setup per project and no rules to type in: the projects have already written them down.
+Mergeday reads the comments on everything you're working on and draws your week as days and nights, with every deadline at its own hour in your time zone. Each deadline comes with the exact sentence it came from and a link to the comment. No setup per project and no rules to type in: the projects have already written them down.
 
-![Mergeday showing the day's most pressing deadline, the line map and the list of work](docs/screenshot.png)
+![Mergeday showing the day's most pressing deadline, the week as days and nights, and the list of work](docs/screenshot.png)
 
 ## What it does
 
@@ -19,18 +19,18 @@ Mergeday reads the comments on everything you're working on and draws it as a li
 **While you work**
 
 - **Drafts the comment.** Progress, asking for review, asking for more time, or giving an issue back. Fill in the blanks, copy it, and Mergeday opens the thread for you to paste it. It can't write to GitHub.
-- **Snooze** what you can't move today. It comes back at nine in the morning, or sooner if a deadline gets close or someone replies.
+- **Snooze** what you can't move today. It comes back in the morning, at a time you choose, or sooner if a deadline gets close or someone replies.
 - **Notes to self** on any thread, kept in your browser.
 - **Works from the keyboard.** `Ctrl K` or `/` finds any thread or command, `J` and `K` move, `U` writes an update, `O` opens GitHub, `Z` snoozes until tomorrow, `R` refreshes, `1` and `2` switch views.
-- **Reminds you** a day and three hours before a deadline while it's open, and shows the next one in the tab's title. The calendar file covers the rest.
+- **Reminds you** before a deadline while it's open: three days, a day, three hours or an hour ahead, with quiet hours if you want them. It also shows the next one in the tab's title. The calendar file covers the rest.
 
 **Behind it**
 
 - **Reads deadlines from the projects themselves.** Claim deadlines ("open a PR within 6 days") count from when the issue was assigned to you. Update deadlines ("an update every 2 days", "inactive for 7 days") count from your own last comment or push. Only maintainers and project bots count as sources. If a project never stated a deadline, Mergeday says so instead of guessing.
 - **Catches the quiet mistakes:** a PR that mentions an issue without `Closes #N` (so GitHub won't link it), drafts you forgot to mark ready, a PR nobody has looked at for a week.
-- **Keeps your merged work** by month, with how long each took, ready to copy as Markdown for a report or an application. It covers about the last four months.
-- **Event windows, for any program.** Winter of Code, a hackathon, a cohort: set its dates and Mergeday marks which merges land inside them and warns you when a ready PR could be merged too early to count.
-- **Takes it with you:** every deadline as a calendar file with reminders, a Markdown status for Discord or Slack, or a setup link that gives a whole cohort the same event dates.
+- **Keeps your merged work** on a calendar, each merge a small sun on its day, and by month, with how long each took, ready to copy as Markdown for a report or an application. It covers about the last four months.
+- **Event windows, for any program.** Winter of Code, a hackathon, a cohort: set its dates and, if you like, a goal, and Mergeday marks which merges land inside them and warns you when a ready PR could be merged too early to count.
+- **Takes it with you:** every deadline as a calendar file with reminders, a Markdown status for Discord or Slack, or a setup link that gives a whole cohort the same event dates. A backup file moves your settings, notes and snoozes to another browser.
 
 ## Private by design
 
@@ -79,7 +79,7 @@ npm test     # node --test, no dependencies
 ```
 
 - `src/` the engine, shared by the web app and the terminal: GitHub client with an ETag cache, deadline reading, the list, exports.
-- `app/` the web app: no build step, plain ES modules. `lines.js` draws the map, `views.js` holds the HTML, `app.js` the behaviour.
+- `app/` the web app: no build step, plain ES modules. `sky.js` paints the time of day, `week.js` draws the week, `views.js` holds the HTML, `app.js` the behaviour.
 - `cli/` the terminal command and a small static server.
 - `tests/` unit tests, including real issue threads in `tests/fixtures/`.
 
@@ -89,4 +89,4 @@ Mergeday used to be called Holdfast. Open it at the same address and your settin
 
 ## License
 
-MIT. Font: Overpass, under the SIL Open Font License (see `app/fonts/OFL.txt`).
+MIT. Font: Sofia Sans, under the SIL Open Font License (see `app/fonts/OFL.txt`).

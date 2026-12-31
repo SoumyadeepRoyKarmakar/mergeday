@@ -2,7 +2,7 @@
 import { shortDate } from "../src/time.js";
 
 export const $ = (id) => document.getElementById(id);
-export const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const motion = () => !document.documentElement.classList.contains("calm") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const EASE = "cubic-bezier(.2,.8,.2,1)";
 
@@ -55,7 +55,28 @@ export function assignLines(repos) {
   }
 }
 export const line = (repo) => `l${lineOf.get(repo) ?? 0}`;
-export const bullet = (repo) => `<span class="bullet ${line(repo)}" aria-hidden="true">${esc(repo.split("/")[1][0].toUpperCase())}</span>`;
+let pictures = false;
+const PICTURE = 80;
+const known = new Map(); // Owner to whether GitHub has a picture for them.
+/** Real projects show their owner's GitHub picture. Made-up ones keep a letter. */
+export function usePictures(on) { pictures = on; }
+const picture = (owner) => (pictures && known.get(owner) !== false
+  ? `<img${known.get(owner) ? "" : " hidden"} data-owner="${esc(owner)}" src="https://avatars.githubusercontent.com/${encodeURIComponent(owner)}?s=${PICTURE}" alt="">` : "");
+export const bullet = (repo) => {
+  const [owner, name] = repo.split("/");
+  return `<span class="bullet ${line(repo)}" aria-hidden="true">${esc(name[0].toUpperCase())}${picture(owner)}</span>`;
+};
+/** A person, or a bot, as a small round picture. */
+export const face = (login) => `<span class="face" aria-hidden="true">${esc(login[0].toUpperCase())}${/\[bot\]$/.test(login) ? "" : picture(login)}</span>`;
+// For most organisations GitHub answers with one grey placeholder, which ignores
+// the size asked for. A coloured letter says more than that.
+document.addEventListener("load", ({ target: img }) => {
+  if (!img.matches?.("img[data-owner]")) return;
+  const real = img.naturalWidth <= PICTURE;
+  known.set(img.dataset.owner, real);
+  if (real) img.hidden = false; else img.remove();
+}, true);
+document.addEventListener("error", (e) => { if (e.target.matches?.("img[data-owner]")) e.target.remove(); }, true);
 
 export function ago(date, now = Date.now()) {
   const d = new Date(date);
