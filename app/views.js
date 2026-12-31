@@ -45,10 +45,19 @@ function rowHTML(item, mark, group, selected) {
 
 const onlyHTML = (filter) => (filter ? `<p class="only">${bullet(filter)}<span>Only <b>${esc(filter.split("/")[1])}</b></span><button class="link" type="button" data-filter="*">Show all projects</button></p>` : "");
 
-/** Projects in the side menu, each with how many threads this view has for it. */
-export function projectsHTML(repos, filter) {
-  if (repos.size < 2 && !filter) return "";
-  return `<h2>Projects</h2><ul>${[...repos].map(([r, n]) => `<li><button type="button" data-filter="${esc(r)}" aria-pressed="${filter === r}" title="${esc(r)}">${bullet(r)}<span>${esc(r.split("/")[1])}</span><small>${n}</small></button></li>`).join("")}</ul>`;
+/** Projects in the side menu, each with what it wants from you next. */
+export function projectsHTML(rows, filter) {
+  if (!rows.length) return "";
+  return `<h2>Projects</h2><ul>${rows.map(({ repo, open, merged, next }) => {
+    const on = filter === repo;
+    const more = open > 1 ? `, ${open} open` : "";
+    const left = next && next.due ? next.due - Date.now() : null;
+    const tone = left === null ? "" : left <= 0 ? "overdue" : left <= DAY ? "soon" : "";
+    const says = merged ? `${merged.n} merged, last ${shortDate(merged.last)}`
+      : left !== null ? `<b class="${tone}">${esc(left <= 0 ? leftText(next.due) : `${leftText(next.due)} left`)}</b>${more}`
+        : next ? `${next.status === "waiting" ? "Waiting on them" : "Your move"}${more}` : open ? "Snoozed" : "Nothing here";
+    return `<li><button type="button" data-filter="${esc(repo)}" aria-pressed="${on}" title="${esc(repo)}">${bullet(repo)}<span class="project"><strong>${esc(repo.split("/")[1])}</strong><span>${says}</span></span>${on ? `<svg class="clear" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>` : left !== null && !merged ? dip(next) : ""}</button></li>`;
+  }).join("")}</ul>`;
 }
 
 export function listHTML(groups, { marks, selected, filter, repos, closed, user }) {

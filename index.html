@@ -24,15 +24,15 @@
       <span>Mergeday</span>
     </a>
     <nav class="tabs" id="tabs" aria-label="Views" hidden>
+      <button id="jumpButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Find</span><kbd id="jumpKey">Ctrl K</kbd></button>
       <button type="button" data-view="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4.5"/><path d="M2 20h20M12 3v2.5M4 6l1.8 1.8M20 6l-1.8 1.8"/></svg><span>Today</span><small id="todayCount"></small></button>
       <button type="button" data-view="merged"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V7M16 2.5V7M8.5 15.5l2.3 2.2 4.7-4.4"/></svg><span>Merged</span></button>
-      <button id="jumpButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Find</span><kbd id="jumpKey">Ctrl K</kbd></button>
       <button id="whoButton" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg><span>Settings</span></button>
     </nav>
     <div class="projects-nav" id="projects"></div>
     <div class="side-foot">
       <button class="side-link" type="button" data-open-sample>See the sample</button>
-      <span class="who" id="who" hidden><img id="avatar" alt="" width="32" height="32" hidden><span id="whoName"></span></span>
+      <span class="who" id="who" hidden><img id="avatar" alt="" width="32" height="32" hidden><span class="who-text"><b id="whoName"></b><small id="whoWhen"></small></span></span>
       <button class="tool" id="refreshButton" type="button" aria-label="Refresh from GitHub" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
       <button class="tool" id="themeButton" type="button" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="half" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
     </div>

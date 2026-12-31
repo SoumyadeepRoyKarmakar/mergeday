@@ -99,32 +99,46 @@ textarea:focus-visible { outline-offset: -1px; }
 
 /* ---------- Side menu ---------- */
 
-body { display: grid; grid-template-columns: 248px minmax(0, 1fr); max-width: 1640px; margin: 0 auto; }
-.side { grid-row: 1 / span 2; position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: 100vh; padding: 26px 14px 18px 22px; color: var(--sky-ink); }
+body { display: grid; grid-template-columns: 286px minmax(0, 1fr); max-width: 1670px; margin: 0 auto; }
+.side { grid-row: 1 / span 2; position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; height: calc(100vh - 32px); margin: 16px 10px 16px 16px; padding: 20px 12px 12px; color: var(--sky-ink); }
 main, .foot { grid-column: 2; min-width: 0; }
-.mark { display: inline-flex; align-items: center; gap: 11px; padding: 0 10px 26px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
+.mark { display: inline-flex; align-items: center; gap: 11px; padding: 0 10px 20px; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
 .mark svg { width: 40px; stroke-width: 4; }
 .m-sun { fill: var(--go); stroke: none; }
 [data-sky="dawn"] .m-sun, [data-sky="dusk"] .m-sun, [data-sky="day"] .m-sun { fill: #f26b26; }
-.tabs { display: grid; gap: 3px; }
-.tabs button, .projects-nav li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 11px; background: none; font-weight: 600; text-align: left; transition: background-color .15s; }
+.tabs { display: grid; gap: 2px; }
+.tabs button, .projects-nav li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; font-weight: 600; text-align: left; transition: background-color .15s; }
 .tabs button:hover, .projects-nav li button:hover { background: var(--sky-hover); }
-.tabs [aria-current="page"], .projects-nav [aria-pressed="true"] { background: var(--sky-pick); }
-.tabs svg { width: 21px; height: 21px; flex: none; }
-.tabs small, .tabs kbd, .projects-nav small { margin-left: auto; color: var(--sky-muted); font-size: .9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.tabs small:not(:empty) { min-width: 24px; padding: 1px 7px; border-radius: 8px; background: var(--go); color: var(--go-ink); font-weight: 700; text-align: center; }
-.projects-nav { flex: 1; min-height: 0; margin-top: 26px; overflow: auto; scrollbar-width: none; }
-.projects-nav h2 { padding: 0 12px 8px; color: var(--sky-muted); font-size: 1rem; font-weight: 600; }
-.projects-nav li button { min-height: 38px; font-weight: 500; }
-.projects-nav li span:not(.bullet) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.projects-nav .bullet { width: 24px; height: 24px; border-radius: 7px; font-size: .8125rem; }
-.projects-nav .side-link { margin: 8px 12px; }
+.tabs [aria-current="page"], .projects-nav [aria-pressed="true"], .tabs [aria-current="page"]:hover, .projects-nav [aria-pressed="true"]:hover { background: var(--sky-pick); }
+.tabs [aria-current="page"] { font-weight: 750; }
+.tabs svg { width: 22px; height: 22px; flex: none; }
+.tabs small, .tabs kbd { margin-left: auto; color: var(--sky-muted); font-size: .9375rem; font-weight: 500; }
+.tabs small:not(:empty) { min-width: 25px; padding: 1px 7px; border-radius: 8px; background: var(--go); color: var(--go-ink); font-weight: 750; font-variant-numeric: tabular-nums; text-align: center; }
+.projects-nav { flex: 1; min-height: 0; margin-top: 18px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.projects-nav h2 { padding: 16px 12px 6px; font-size: 1.0625rem; font-weight: 750; }
+.projects-nav li button { min-height: 56px; padding-right: 10px; font-weight: 500; }
+.projects-nav .bullet { width: 34px; height: 34px; border-radius: 10px; font-size: .9375rem; }
+.project { flex: 1; min-width: 0; line-height: 1.28; }
+.project > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project strong { font-weight: 650; }
+.project > span { color: var(--sky-muted); font-size: .9688rem; font-variant-numeric: tabular-nums; }
+.project b { font-weight: 600; } .project .soon { color: var(--soon); } .project .overdue { color: var(--overdue); }
+.projects-nav .dip { flex: none; } .projects-nav .clear { flex: none; width: 20px; height: 20px; margin-right: 3px; }
 .side-link { padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.side-foot { display: flex; align-items: center; gap: 2px; margin-top: auto; padding: 14px 0 0 12px; }
+.side-foot { display: flex; align-items: center; gap: 0; margin-top: auto; padding: 0 0 0 10px; }
 .side-foot .side-link { display: none; }
-.who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.who img { flex: none; border-radius: 50%; }
-.who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.who img { flex: none; width: 34px; height: 34px; border-radius: 50%; }
+.who-text { min-width: 0; line-height: 1.25; }
+.who-text > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-text b { font-weight: 700; } .who-text small { color: var(--sky-muted); font-size: .9375rem; }
+@media (min-width: 940px) {
+  /* The menu is a sheet like the rest of the work, so it reads the same under every sky. */
+  body:not([data-at="start"]) .side { --sky-ink: var(--ink); --sky-muted: var(--muted); --sky-hover: var(--well); --sky-pick: var(--pick); border-radius: 22px; background: var(--sheet); box-shadow: var(--shadow); }
+  #jumpButton { margin-bottom: 12px; border-radius: 12px; background: var(--well); color: var(--muted); font-weight: 500; } #jumpButton:hover { background: var(--pick); color: var(--ink); }
+  .tabs [aria-current="page"] svg { color: #e2601c; } [data-theme="dark"] .tabs [aria-current="page"] svg { color: var(--go); }
+  body:not([data-at="start"]) .side-foot { padding-top: 12px; border-top: 1px solid var(--rule); }
+}
 .progress { position: fixed; inset: 0 0 auto; height: 4px; z-index: 60; opacity: 0; transition: opacity .3s .2s; pointer-events: none; }
 .progress.on { opacity: 1; transition-delay: 0s; }
 .progress span { display: block; width: 0; height: 100%; background: var(--go); transition: width .35s var(--ease); }
@@ -529,23 +543,27 @@ mark { padding: 1px 0; color: inherit; background: linear-gradient(#ffd0a8, #ffd
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 1279px) {
-  body { grid-template-columns: 78px minmax(0, 1fr); }
-  .side { padding: 22px 8px 16px 14px; align-items: center; }
-  .mark { padding: 0 0 22px; } .mark span, .tabs button > span, .tabs kbd, .projects-nav h2, .projects-nav li span:not(.bullet), .projects-nav small, .projects-nav .side-link, .who span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body { grid-template-columns: 96px minmax(0, 1fr); }
+  .side { padding: 18px 8px 10px; align-items: center; }
+  .mark { padding: 0 0 18px; } .mark svg { width: 38px; }
+  .mark span, .tabs button > span, .tabs kbd, .projects-nav h2, .project, .projects-nav .clear, .projects-nav .dip, .who-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .tabs button { position: relative; justify-content: center; width: 52px; min-height: 48px; padding: 0; } .tabs svg { width: 24px; height: 24px; }
-  .tabs small:not(:empty) { position: absolute; top: 1px; right: 0; min-width: 20px; padding: 0 5px; font-size: .8125rem; }
-  .projects-nav li button { width: 52px; min-height: 46px; justify-content: center; padding: 0; } .projects-nav .bullet { width: 30px; height: 30px; border-radius: 9px; }
-  .side-foot { flex-direction: column; gap: 6px; padding: 10px 0 0; } .who { flex: none; order: 3; }
+  .tabs small:not(:empty) { position: absolute; top: 2px; right: 1px; min-width: 20px; padding: 0 5px; font-size: .8125rem; }
+  .projects-nav { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .projects-nav li button { position: relative; width: 52px; min-height: 48px; justify-content: center; padding: 0; }
+  .projects-nav li button:has(.soon, .overdue)::after { content: ""; position: absolute; top: 5px; right: 7px; width: 11px; height: 11px; border: 2px solid var(--sheet); border-radius: 50%; background: var(--go); } .projects-nav li button:has(.overdue)::after { background: var(--overdue); }
+  .side-foot, body:not([data-at="start"]) .side-foot { flex-direction: column; gap: 2px; padding: 8px 0 0; } .who { flex: none; order: 3; }
   [data-at="start"] .side { padding: 22px 40px; } [data-at="start"] .mark { padding: 0; } [data-at="start"] .mark span { position: static; width: auto; height: auto; clip-path: none; }
   [data-at="start"] .side-foot { flex-direction: row; padding: 0; }
 }
 @media (max-width: 939px) {
   body { display: block; }
-  .side { position: relative; flex-direction: row; height: auto; padding: 16px 20px 0; }
+  .side { position: relative; top: 0; flex-direction: row; height: auto; margin: 0; padding: 16px 20px 0; }
   .mark { padding: 0; font-size: 1.3125rem; } .mark svg { width: 34px; } .mark span { position: static; width: auto; height: auto; clip-path: none; }
-  .side-foot { flex-direction: row; margin: 0 -8px 0 auto; padding: 0; gap: 2px; } .who { order: 0; margin-right: 4px; }
+  .side-foot, body:not([data-at="start"]) .side-foot { flex-direction: row; margin: 0 -8px 0 auto; padding: 0; gap: 2px; } .who { order: 0; margin-right: 4px; }
   .projects-nav { display: none; }
   .tabs { position: fixed; inset: auto 0 0; z-index: 30; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: var(--sheet); color: var(--ink); box-shadow: 0 -1px 0 var(--rule); }
+  #jumpButton { order: 1; } #whoButton { order: 2; }
   .tabs button { flex-direction: column; justify-content: center; gap: 1px; width: 100%; min-height: 52px; color: var(--muted); }
   .tabs button > span { position: static; width: auto; height: auto; clip-path: none; font-size: .9375rem; line-height: 1.2; }
   .tabs [aria-current="page"] { background: none; color: var(--ink); } .tabs [aria-current="page"] svg { color: #e2601c; }

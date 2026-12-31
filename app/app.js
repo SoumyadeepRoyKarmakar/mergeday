@@ -301,16 +301,31 @@ function render() {
   renderTitle();
 }
 
-/** Projects in the side menu, and how many threads are waiting for you. */
+/** Projects in the side menu, most pressing first, and how many threads are waiting for you. */
 function renderSide(now) {
-  const repos = new Map();
-  const counted = view === "merged" ? (i) => i.state === "merged" : (i) => LIVE.includes(i.status);
-  for (const i of report.items) if (counted(i)) repos.set(i.repo, (repos.get(i.repo) || 0) + 1);
+  const rows = new Map();
+  const row = (repo) => rows.get(repo) || rows.set(repo, { repo, open: 0, merged: null, next: null }).get(repo);
+  if (view === "merged") {
+    for (const i of report.items) {
+      if (i.state !== "merged") continue;
+      const r = row(i.repo);
+      r.merged = { n: (r.merged?.n || 0) + 1, last: Math.max(r.merged?.last || 0, +i.mergedAt) };
+    }
+  } else {
+    // Threads are sorted already, so the first one awake is the project's next.
+    for (const i of report.items) {
+      if (!LIVE.includes(i.status)) continue;
+      const r = row(i.repo);
+      r.open++;
+      if (!r.next && !isSnoozed(i, marks[i.id], now)) r.next = i;
+    }
+  }
   // The chosen project stays in the menu even where this view has nothing for it.
-  if (filter && !repos.has(filter)) repos.set(filter, 0);
+  if (filter) row(filter);
+  const sorted = [...rows.values()].sort((a, b) => (view === "merged" ? (b.merged?.last || 0) - (a.merged?.last || 0) : !a.next - !b.next));
   const box = $("projects");
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.filter;
-  box.innerHTML = projectsHTML(new Map([...repos].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))), filter);
+  box.innerHTML = projectsHTML(sorted, filter);
   if (focused) (box.querySelector(`[data-filter="${CSS.escape(focused)}"]`) || box.querySelector("button"))?.focus({ preventScroll: true });
   const mine = awake().filter((i) => ["overdue", "soon", "todo"].includes(statusNow(i, now))).length;
   $("todayCount").textContent = mine || "";
@@ -368,6 +383,7 @@ function draw() {
 
 function renderFoot() {
   $("foot").hidden = false;
+  $("whoWhen").textContent = settings.sample ? "Sample data" : `Read ${ago(report.now).replace(" today", "")}`;
   if (settings.sample) { $("footText").textContent = "Sample data with made-up projects. Nothing was read from GitHub."; return; }
   const core = !stale && report.rate && report.rate.core;
   $("footText").textContent = `Read from GitHub at ${ago(report.now)}.${core ? ` ${core.remaining} of ${core.limit} requests left this hour.` : ""} Refreshes every 10 minutes while open. Your notes stay in this browser.`;
@@ -529,6 +545,8 @@ function tick() {
       el.firstElementChild.textContent = left <= 0 ? `${span(-left)} late` : span(left);
     }
     renderBrief(now);
+    renderSide(now);
+    renderFoot();
     renderTitle();
     draw();
   }
