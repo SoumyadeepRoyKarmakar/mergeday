@@ -89,4 +89,4 @@ Mergeday used to be called Holdfast. Open it at the same address and your settin
 
 ## License
 
-MIT. Fonts: Bricolage Grotesque and IBM Plex Sans, under the SIL Open Font License (see `app/fonts/OFL.txt`).
+MIT. Font: Overpass, under the SIL Open Font License (see `app/fonts/OFL.txt`).
